@@ -97,3 +97,11 @@ python testes/rodar.py internet
 Versionamento semântico (`MAIOR.MENOR.CORREÇÃO`): `0.x` enquanto o app está em construção;
 a parte nova sobe o número do meio (a Importação começou na 0.6); correções sobem o último
 (0.5.1); a **1.0** é quando você considerar o app completo. Histórico em [CHANGELOG.md](CHANGELOG.md).
+
+## Licença
+
+Este programa é software livre: você pode usar, estudar, mudar e distribuir, nos termos da
+**GNU General Public License, versão 3** (GPL v3). Quem distribuir uma versão modificada precisa
+manter o código aberto, com a mesma licença. Texto completo em [LICENSE](LICENSE).
+
+Copyright (C) 2026 Leonardo Fonseca

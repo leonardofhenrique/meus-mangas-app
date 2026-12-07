@@ -5,6 +5,9 @@ Enquanto o primeiro número for 0, o app está em construção.
 
 ## [Rumo à 1.0] — em andamento
 
+### Licença (07/12/2026)
+- O app passa a ter licença **GPL v3** (arquivo `LICENSE`; resumo no README).
+
 ### Funcionamento do app (10/11/2026)
 - O painel **não desliga mais com o app aberto e parado** (o Edge congela a página minimizada): desliga
   quando o app é fechado de verdade (aviso ao fechar) ou depois de 4 h sem notícia; se tiver caído, ao
