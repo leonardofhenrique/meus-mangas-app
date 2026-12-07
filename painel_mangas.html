@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus mangás</title>
+<link rel="icon" type="image/png" sizes="16x16" href="/icone/icone_16.png?v=3">
+<link rel="icon" type="image/png" sizes="20x20" href="/icone/icone_20.png?v=3">
+<link rel="icon" type="image/png" sizes="24x24" href="/icone/icone_24.png?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="/icone/icone_32.png?v=3">
+<link rel="icon" type="image/png" sizes="40x40" href="/icone/icone_40.png?v=3">
+<link rel="icon" type="image/png" sizes="48x48" href="/icone/icone_48.png?v=3">
+<link rel="icon" type="image/png" sizes="64x64" href="/icone/icone_64.png?v=3">
+<link rel="icon" type="image/png" sizes="96x96" href="/icone/icone_96.png?v=3">
+<link rel="icon" type="image/png" sizes="128x128" href="/icone/icone_128.png?v=3">
+<link rel="icon" type="image/png" sizes="256x256" href="/icone/icone_256.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1d202d">
+<link rel="apple-touch-icon" href="/icone/icone_256.png">
+<script>
+  // tema: "claro" | "escuro" | "sistema" (segue o Windows)
+  (function () {
+    const pref = localStorage.getItem("tema") || "sistema";
+    const t = pref === "sistema" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro") : pref;
+    document.documentElement.dataset.tema = t;
+    document.documentElement.dataset.largura = localStorage.getItem("largura") || "total";
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f5f2; --card: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e4e2dc; --line2: #f0efea;
+    --hover: #f1f0ec; --campo: #ffffff; --soltos: #fbfaf7; --sombra: 0 6px 24px rgba(0,0,0,.10);
+    --accent: #3b5bdb; --accent-line: #c9d3f5; --ok: #2b8a3e; --ok-bg: #e6f4ea; --ok-line: #8ce99a; --ok-glow: #ebfbee;
+    --warn: #b26a00; --warn-bg: #fff3e0; --bad: #c92a2a; --bad-bg: #fdecec; --info-bg: #eef2ff; --chip: #f1f0ec;
+    --roxo: #7048e8; --roxo-bg: #f3e8ff; --rosa: #c2255c; --rosa-bg: #fff0f6; --sug-bg: #fffafc; --sug-line: #f3c4d6;
+    --azul: #1971c2; --azul-bg: #e7f5ff; --cinza: #495057; --cinza-bg: #f1f3f5;
+    --largura: none; --topo: 56px;
+  }
+  :root[data-tema="escuro"] {
+    color-scheme: dark;
+    --bg: #15161a; --card: #1e2026; --text: #e8e8ea; --muted: #9a9ba3; --line: #30323a; --line2: #282a31;
+    --hover: #262830; --campo: #24262d; --soltos: #1a1c21; --sombra: 0 6px 24px rgba(0,0,0,.45);
+    --accent: #7c95ff; --accent-line: #3d4a80; --ok: #69db7c; --ok-bg: #1d3324; --ok-line: #2f6b3c; --ok-glow: #1a2a1f;
+    --warn: #ffc078; --warn-bg: #3a2c17; --bad: #ff8787; --bad-bg: #3b1f22; --info-bg: #222a45; --chip: #2a2c33;
+    --roxo: #b197fc; --roxo-bg: #2c2440; --rosa: #f783ac; --rosa-bg: #3a1f2b; --sug-bg: #221d22; --sug-line: #5a3346;
+    --azul: #74c0fc; --azul-bg: #1b2b3d; --cinza: #ced4da; --cinza-bg: #2a2d33;
+  }
+  :root[data-largura="centro"] { --largura: 1400px; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  /* topo e rodapé fixos; só o meio rola. Assim a barra de rolagem fica só no conteúdo
+     e o topo não muda de largura ao trocar de aba */
+  html, body { overflow: hidden; }
+  body { display: flex; flex-direction: column; height: 100vh; }
+  body > main { flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; scrollbar-gutter: stable; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  a { color: var(--accent); }
+  button { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.sec { background: var(--campo); color: var(--accent); border: 1px solid var(--accent-line); }
+  button.leve { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 500; }
+  button.leve:hover, button.sec:hover { background: var(--hover); }
+  button.peq { padding: 4px 10px; font-size: 12px; }
+  button.icone { padding: 6px 9px; background: transparent; color: var(--muted); border: 1px solid transparent; font-weight: 500; }
+  button.icone:hover { background: var(--hover); color: var(--text); }
+  button.icone.on { background: var(--hover); color: var(--text); border-color: var(--line); }
+  input[type=search], select, input[type=number] { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--campo); color: var(--text); }
+  .wrap { max-width: var(--largura); margin: 0 auto; }
+
+  /* ---------- topo e abas ---------- */
+  header.topo { flex: none; position: relative; z-index: 20; height: var(--topo); background: var(--card); border-bottom: 1px solid var(--line); }
+  header.topo .wrap { display: flex; align-items: center; gap: 18px; height: 100%; padding: 0 20px; }
+  .marca { font-weight: 700; font-size: 17px; white-space: nowrap; }
+  nav.abas { display: flex; gap: 2px; height: 100%; }
+  nav.abas button { background: none; color: var(--muted); border-radius: 0; border-bottom: 2px solid transparent; padding: 0 14px; height: 100%; font-weight: 600; }
+  nav.abas button:hover { color: var(--text); }
+  nav.abas button.on { color: var(--text); border-bottom-color: var(--accent); }
+  nav.abas .cont[hidden], [hidden] { display: none !important; }
+  nav.abas .cont { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px; border-radius: 999px; background: var(--rosa-bg); color: var(--rosa); font-size: 11px; line-height: 18px; text-align: center; }
+  .topo .dir { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .estado { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .estado b { color: var(--roxo); }
+  #menu-busca .menu-corpo { left: auto; right: 0; min-width: 320px; max-height: 60vh; overflow-y: auto; }
+  #menu-leitor .menu-corpo { left: auto; right: 0; min-width: 360px; max-height: 60vh; overflow-y: auto; }
+  .fila-k { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border-radius: 6px; }
+  .fila-k .num { white-space: nowrap; }
+  .estado-btn { background: none; border: 0; padding: 2px 6px; border-radius: 6px; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .estado-btn:hover { background: var(--hover); color: var(--text); }
+  .estado-btn .det { display: inline-block; margin-left: 4px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  @media (max-width: 1150px) { .estado-btn .det { display: none; } }
+  .lista-busca .grupo { font-size: 11px; color: var(--muted); padding: 6px 10px 2px; text-transform: uppercase; letter-spacing: .04em; }
+
+  main { padding: 16px 20px 40px; }
+  .aba { display: none; }
+  .aba.on { display: block; }
+
+  /* ---------- barra da biblioteca ---------- */
+  .barra-bib { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .barra-bib input[type=search] { min-width: 260px; flex: 0 1 340px; }
+  .barra-bib .sep { flex: 1; }
+  .barra-bib .resumo { font-size: 12px; color: var(--muted); }
+  .vistas { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .vistas button { border-radius: 0; background: var(--campo); color: var(--muted); padding: 6px 10px; font-weight: 500; }
+  .vistas button.on { background: var(--hover); color: var(--text); }
+  .filtros-ativos { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px; }
+  .fchip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .fchip button { background: none; color: inherit; padding: 0 6px; font-weight: 700; opacity: .7; }
+  .fchip button:hover { opacity: 1; }
+  .limpa { font-size: 12px; color: var(--accent); cursor: pointer; align-self: center; }
+
+  /* popover de filtros */
+  .pop { position: relative; }
+  .pop-corpo { display: none; position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: 560px; max-width: 90vw; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--sombra); padding: 14px; }
+  .pop.aberto .pop-corpo { display: block; }
+  .grupos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .grupo h5 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .grupo label { display: flex; align-items: center; gap: 7px; padding: 3px 0; cursor: pointer; font-size: 13px; }
+  .grupo label small { color: var(--muted); margin-left: auto; }
+  .grupo label.zero { opacity: .45; }
+  .pop-pe { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; font-size: 12px; color: var(--muted); }
+
+  /* ---------- biblioteca: coleção + painel lateral ---------- */
+  .bib { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  .bib.com-lado { grid-template-columns: minmax(0, 1fr) minmax(440px, 40%); }
+  .vazio { color: var(--muted); padding: 40px; text-align: center; }
+  .erro { background: var(--bad-bg); color: var(--bad); padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
+
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+  .card { cursor: pointer; border-radius: 10px; padding: 6px; transition: background .12s; position: relative; }
+  .card:hover { background: var(--hover); }
+  .card.sel { background: var(--info-bg); box-shadow: 0 0 0 2px var(--accent) inset; }
+  .capa { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--chip); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .capa .sem { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-weight: 700; color: var(--muted); font-size: 13px; }
+  .capa .marcas { position: absolute; top: 6px; right: 6px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .marca-p { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .card .nome { font-weight: 600; font-size: 13px; margin-top: 7px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .ponto { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .lista-t { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .linha { display: grid; grid-template-columns: 40px minmax(0, 1fr) 110px 130px 90px 80px; gap: 12px; align-items: center; padding: 8px 14px; cursor: pointer; border-bottom: 1px solid var(--line2); }
+  .linha:last-child { border-bottom: 0; }
+  .linha:hover { background: var(--hover); }
+  .linha.sel { background: var(--info-bg); }
+  .linha .mini { width: 40px; aspect-ratio: 2 / 3; border-radius: 4px; overflow: hidden; background: var(--chip); }
+  .linha .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .linha .nome { font-weight: 600; }
+  .linha .badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+  .linha.cab { cursor: default; background: var(--soltos); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 6px 14px; }
+  .num { font-size: 12px; color: var(--muted); }
+  .num b { display: block; font-size: 15px; color: var(--text); }
+
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .b-alta { background: var(--ok-bg); color: var(--ok); }
+  .b-media { background: var(--warn-bg); color: var(--warn); }
+  .b-baixa { background: var(--bad-bg); color: var(--bad); }
+  .b-sem { background: var(--chip); color: var(--muted); }
+  .b-org { background: var(--ok-bg); color: var(--ok); }
+  .b-prop { background: var(--info-bg); color: var(--accent); }
+  .b-parc { background: var(--warn-bg); color: var(--warn); }
+  .b-busca { background: var(--roxo-bg); color: var(--roxo); }
+  .b-revisar { background: var(--rosa-bg); color: var(--rosa); }
+  .b-andamento { background: var(--azul-bg); color: var(--azul); }
+  .b-completa { background: var(--cinza-bg); color: var(--cinza); }
+  .b-hiato { background: var(--warn-bg); color: var(--warn); }
+  .b-cancelada { background: var(--bad-bg); color: var(--bad); }
+  .b-br { background: var(--ok-bg); color: var(--ok); }
+
+  /* ---------- painel lateral (detalhe) ---------- */
+  .lado { position: sticky; top: 16px; max-height: calc(100vh - var(--topo) - 31px - 32px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sombra); }
+  .lado.largo { position: fixed; z-index: 15; top: calc(var(--topo) + 12px); left: 20px; right: 20px; max-height: none; bottom: 12px; }
+  .det-cab { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 14px; padding: 16px; border-bottom: 1px solid var(--line); }
+  .det-cab .capa { width: 110px; }
+  .det-cab h2 { margin: 0 0 6px; font-size: 18px; line-height: 1.25; }
+  .det-cab .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
+  .det-acoes { display: flex; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+  .menu { position: relative; }
+  .menu-corpo { display: none; position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 270px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--sombra); padding: 6px; }
+  .menu.aberto .menu-corpo { display: block; }
+  .menu-corpo button { display: block; width: 100%; text-align: left; background: none; color: var(--text); font-weight: 500; padding: 7px 10px; border-radius: 6px; }
+  .menu-corpo button:hover:not(:disabled) { background: var(--hover); }
+  .menu-corpo small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+  details.sec { border-bottom: 1px solid var(--line); }
+  details.sec > summary { cursor: pointer; padding: 11px 16px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  details.sec[open] > summary::before { transform: rotate(90deg); }
+  details.sec > summary .num { margin-left: auto; }
+  details.sec > .corpo { padding: 0 16px 14px; }
+  .meta { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+
+  .origens { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: -4px 0 10px; }
+  .zoom { cursor: zoom-in; }
+  /* capa ampliada */
+  .dlg-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  textarea.dlg-campo { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; resize: vertical; }
+  .dlg { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sombra); width: 480px; max-width: 100%; padding: 20px 22px 16px; }
+  .dlg h3 { margin: 0 0 8px; font-size: 16px; }
+  .dlg-texto { color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .dlg-campo { width: 100%; margin-top: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--campo); color: var(--text); }
+  .dlg-botoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  button.perigo { background: var(--bad); }
+  .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .lightbox img { max-height: 88vh; max-width: 80vw; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  .lightbox .seta { font-size: 30px; color: #fff; background: rgba(255,255,255,.12); border-radius: 50%; width: 52px; height: 52px; padding: 0; }
+  .lightbox .seta:disabled { opacity: .2; }
+  .lightbox .leg { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #eee; font-size: 14px; }
+  .lightbox .fecha { position: absolute; top: 14px; right: 18px; font-size: 18px; color: #fff; background: rgba(255,255,255,.12); }
+  /* rodapé */
+  footer.rodape { flex: none; min-height: 31px; position: relative; z-index: 10; background: var(--card); border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  footer.rodape .wrap { display: flex; gap: 16px; align-items: center; padding: 6px 20px; flex-wrap: wrap; }
+  footer.rodape b { color: var(--text); }
+  footer.rodape .versao { margin-left: auto; }
+  /* aba Importar */
+  .imp-l { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+  .imp-l .ir { display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; align-items: start; padding: 8px; border-radius: 8px; }
+  .imp-l .ir:hover { background: var(--hover); }
+  .imp-l .ir.off { opacity: .6; }
+  .imp-l .ir > input { margin-top: 3px; }
+  .imp-l .ir-t { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .imp-l .ir-o { opacity: .7; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra-p { height: 8px; background: var(--chip); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .barra-p > div { height: 100%; background: var(--accent); transition: width .3s; }
+  .conf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .conf .lado-c { display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+  .conf .lado-c.rec { border-color: var(--accent); }
+  .conf img { width: 72px; border-radius: 4px; background: #fff; }
+  .conf .esc { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; font-size: 13px; }
+  footer.rodape .leg-i { display: inline-flex; align-items: center; gap: 5px; }
+  .pastas-l { display: flex; flex-direction: column; gap: 6px; }
+  .pastas-l .pl { display: flex; gap: 8px; align-items: center; }
+  .pastas-l input[type=text] { flex: 1; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--campo); color: var(--text); }
+
+  /* lançamentos */
+  .lanc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pais { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .pais .p { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .pais b { font-size: 15px; display: block; }
+  .fontes-info { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .fontes-info a { margin-right: 8px; }
+
+  /* volumes */
+  .vol { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; }
+  .vol-l { display: grid; grid-template-columns: 34px 52px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 10px; cursor: pointer; }
+  .vol-l:hover { background: var(--hover); border-radius: 10px; }
+  .vol .mini { width: 34px; aspect-ratio: 2 / 3; border-radius: 3px; overflow: hidden; background: var(--chip); }
+  .vol .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vol-n { font-weight: 700; }
+  .vol-n small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .pbar { height: 6px; border-radius: 3px; background: var(--line2); overflow: hidden; margin-top: 3px; }
+  .pbar i { display: block; height: 100%; background: var(--ok); }
+  .pbar.passou i { background: var(--bad); }
+  .pbar.pouco i { background: var(--warn); }
+  .vol-d { display: none; padding: 4px 10px 10px 54px; }
+  .vol.aberto .vol-d { display: block; }
+  .vol-k { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .vol-k label { cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { background: var(--chip); border-radius: 6px; padding: 1px 6px; font-size: 12px; white-space: nowrap; }
+  .chip small { color: var(--muted); }
+  .falta { color: var(--bad); font-size: 12px; margin-top: 4px; }
+  .ok { color: var(--ok); font-weight: 700; }
+
+  /* sugestões */
+  .sug { border: 1px solid var(--sug-line); background: var(--sug-bg); border-radius: 10px; padding: 12px; }
+  .fonte { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 10px; margin-top: 8px; }
+  .fonte.melhor { border-color: var(--ok-line); box-shadow: 0 0 0 2px var(--ok-glow); }
+  .fonte .cab { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .fonte a { font-size: 12px; }
+  .vchips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 120px; overflow: auto; }
+  .vchip { font-size: 12px; background: var(--chip); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+  .vchip.novo { background: var(--ok-bg); color: var(--ok); }
+  .vchip.dif { background: var(--warn-bg); color: var(--warn); }
+  .acoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .caixa { padding: 10px 12px; background: var(--soltos); border: 1px dashed var(--line); border-radius: 8px; }
+
+  /* editor manual */
+  .editor { padding: 14px 16px; }
+  .ev { display: grid; grid-template-columns: 92px 1fr 290px; gap: 10px; align-items: start; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; margin-top: 6px; min-height: 44px; }
+  .ev.alvo { border-color: var(--accent); background: var(--info-bg); }
+  .ev .vn { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+  .ev .vn input { width: 52px; padding: 3px 4px; }
+  .ev .vn button { padding: 0 6px; background: none; color: var(--muted); font-weight: 400; }
+  .ev.pool { background: var(--soltos); }
+  .ev .soma { font-size: 12px; color: var(--muted); flex: 1; min-width: 0; }
+  .ev-dir { display: flex; gap: 10px; align-items: flex-start; }
+  .ev-inc { font-size: 12px; color: var(--muted); white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .ev-inc.on { color: var(--bad); font-weight: 600; }
+  .ev .soma b { color: var(--text); }
+  .ec { background: var(--chip); border-radius: 6px; padding: 2px 7px; font-size: 12px; white-space: nowrap; cursor: grab; user-select: none; border: 1px solid transparent; }
+  .ec small { color: var(--muted); }
+  .ec.sel { border-color: var(--accent); background: var(--info-bg); }
+  .ec.arrastando { opacity: .4; }
+  .aviso-ed { color: var(--bad); font-size: 12px; margin-top: 8px; }
+
+  /* outras abas */
+  .painel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; max-width: 900px; }
+  .painel h3 { margin: 0 0 4px; font-size: 16px; }
+  .rev-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line2); }
+  .rev-item:first-of-type { border-top: 0; }
+  .rev-item .mini { width: 34px; aspect-ratio: 2 / 3; border-radius: 3px; overflow: hidden; background: var(--chip); }
+  .rev-item .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cfg { display: grid; grid-template-columns: 220px 1fr; gap: 10px 16px; align-items: center; }
+  .cfg .rot { color: var(--muted); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border-radius: 0; background: var(--campo); color: var(--muted); font-weight: 500; padding: 6px 12px; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  code { background: var(--chip); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+  @media (max-width: 900px) {
+    .bib.com-lado { grid-template-columns: 1fr; }
+    .lado { position: fixed; z-index: 15; inset: calc(var(--topo) + 8px) 8px 8px 8px; max-height: none; }
+    .linha { grid-template-columns: 40px minmax(0, 1fr) 80px; }
+    .linha > .num:nth-of-type(n+2) { display: none; }
+    .lanc { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="splash" style="position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;text-align:center;
+  background:#15161a;color:#e8e8ea;font:15px/1.5 'Segoe UI',system-ui,sans-serif;transition:opacity .25s">
+  <div><img src="/icone/icone_128.png?v=3" alt="" style="width:96px;height:96px">
+    <div style="font-size:20px;font-weight:600;margin:14px 0 4px"><span style="display:inline-block;width:16px;height:16px;border:2px solid #3d4a80;
+      border-top-color:#7c95ff;border-radius:50%;animation:giro-splash .8s linear infinite;vertical-align:-3px;margin-right:8px"></span>Meus mangás</div>
+    <div id="splash-texto" style="color:#9a9ba3">Carregando a biblioteca…</div></div>
+</div>
+<style>@keyframes giro-splash { to { transform: rotate(360deg); } }</style>
+<header class="topo">
+  <div class="wrap">
+    <div class="marca"><img src="/icone/icone_64.png?v=3" alt="" style="width:26px;height:26px;vertical-align:-7px;margin-right:6px">Meus mangás</div>
+    <nav class="abas" id="abas">
+      <button data-aba="biblioteca">Biblioteca</button>
+      <button data-aba="revisar">Revisar <span class="cont" id="cont-rev" hidden></span></button>
+      <button data-aba="importar">Importar</button>
+      <button data-aba="config">Configurações</button>
+    </nav>
+    <div class="dir">
+      <div class="menu" id="menu-leitor"><span class="num" id="leitor-topo" style="cursor:pointer" title="Leitor"></span>
+        <div class="menu-corpo lista-busca" id="lista-leitor"></div></div>
+      <div class="menu" id="menu-busca"><span class="estado" id="estado"></span><div class="menu-corpo lista-busca" id="lista-busca"></div></div>
+      <button class="leve peq" id="atualizar" title="Ler a pasta de novo">⟳ Atualizar</button>
+      <button class="icone" id="tema" title="Alternar modo claro/noturno">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main><div class="wrap">
+  <!-- BIBLIOTECA -->
+  <section class="aba" id="aba-biblioteca">
+    <div class="barra-bib">
+      <input type="search" id="busca" placeholder="Buscar título…">
+      <div class="pop" id="pop-filtros">
+        <button class="leve" id="btn-filtros">⚲ Filtros <span id="nfiltros"></span></button>
+        <div class="pop-corpo" id="filtros-corpo"></div>
+      </div>
+      <select id="ordem" title="Ordenar">
+        <option value="az">Ordem alfabética (A–Z)</option>
+        <option value="za">Ordem alfabética (Z–A)</option>
+        <option value="add-novo">Adicionados recentemente</option>
+        <option value="add-velho">Adicionados há mais tempo</option>
+        <option value="lanc-novo">Último volume lançado (mais recente)</option>
+        <option value="inicio-novo">Início da série (mais nova)</option>
+        <option value="inicio-velho">Início da série (mais antiga)</option>
+      </select>
+      <div class="vistas">
+        <button data-vista="grade" title="Grade de capas">▦ Grade</button>
+        <button data-vista="lista" title="Lista">☰ Lista</button>
+      </div>
+      <span class="sep"></span>
+    </div>
+    <div class="filtros-ativos" id="filtros-ativos"></div>
+    <div class="bib" id="bib">
+      <div id="colecao"><div class="vazio">Carregando…</div></div>
+      <aside class="lado" id="lado" hidden></aside>
+    </div>
+  </section>
+
+  <!-- REVISAR -->
+  <section class="aba" id="aba-revisar"></section>
+
+  <!-- IMPORTAR -->
+  <section class="aba" id="aba-importar"></section>
+
+  <!-- CONFIGURAÇÕES -->
+  <section class="aba" id="aba-config"></section>
+</div></main>
+<footer class="rodape"><div class="wrap" id="rodape"></div></footer>
+
+<script>
+let dados = null;
+let sel = localStorage.getItem('sel2') || null;         // uid do título aberto no painel lateral
+const filtros = new Set(JSON.parse(localStorage.getItem('filtros2') || '[]'));
+let vista = localStorage.getItem('vista') || 'grade';
+let ordem = localStorage.getItem('ordem') || 'az';
+let aba = localStorage.getItem('aba') || 'biblioteca';
+const volAbertos = new Set();
+let editor = null;      // {titulo, vols: [{v, caps: [nome]}], pool: [nome], sel: Set, ultimoClique}
+let arrastando = false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad = v => String(v).padStart(2, '0');
+const achar = uid => dados && dados.titulos.find(x => x.uid === uid);
+const salvarPref = () => {
+  localStorage.setItem('filtros2', JSON.stringify([...filtros]));
+  localStorage.setItem('vista', vista); localStorage.setItem('ordem', ordem); localStorage.setItem('aba', aba);
+  sel ? localStorage.setItem('sel2', sel) : localStorage.removeItem('sel2');
+};
+
+// ------------------------------------------------------------ tags e filtros
+const SITUACAO_CLS = { 'em andamento': 'b-andamento', 'completa': 'b-completa', 'em hiato': 'b-hiato', 'cancelada': 'b-cancelada' };
+const SITUACAO_COR = { 'em andamento': 'var(--azul)', 'completa': 'var(--cinza)', 'em hiato': 'var(--warn)', 'cancelada': 'var(--bad)' };
+// Grupos do filtro. Dentro do grupo: "ou". Entre grupos: "e".
+const GRUPOS = [
+  ['Situação da série', [['em andamento', 'b-andamento'], ['completa', 'b-completa'], ['em hiato', 'b-hiato'], ['cancelada', 'b-cancelada'], ['situação desconhecida', 'b-sem']]],
+  ['Qualidade da divisão', [['✅ divisão perfeita', 'b-alta'], ['🟡 completa, estimada ou sua', 'b-media'], ['🟠 divisão incompleta', 'b-parc'], ['🔴 sem divisão', 'b-baixa']]],
+  ['Divisão de volumes', [['confiança alta', 'b-alta'], ['confiança média', 'b-media'], ['confiança baixa', 'b-baixa'], ['sem divisão', 'b-sem'], ['divisão estimada', 'b-media'], ['divisão manual', 'b-prop']]],
+  ['Precisa de atenção', [['sugestão para revisar', 'b-revisar'], ['fora de volume', 'b-parc'], ['último volume incompleto', 'b-parc'], ['capítulo incompleto', 'b-baixa'], ['possíveis duplicados', 'b-baixa'], ['duplicado em outra pasta', 'b-baixa'], ['buscando', 'b-busca']]],
+  ['Formato', [['por capítulos', 'b-prop'], ['volume completo', 'b-org'], ['misto', 'b-media']]],
+  ['Lançamentos', [['saiu volume que você não tem', 'b-andamento'], ['lançado no Brasil', 'b-br']]],
+  ['Leitor', [['falta enviar ao leitor', 'b-prop'], ['tudo no leitor', 'b-alta']]],
+];
+const CLS_TAG = Object.fromEntries(GRUPOS.flatMap(([, ts]) => ts));
+// qualidade da divisão em volumes (calculada no servidor)
+const QUALIDADE = { 'perfeito': ['✅', 'b-alta', 'divisão perfeita'], 'completo_sua': ['🔵', 'b-prop', 'completa, com divisão manual'],
+  'completo': ['🟡', 'b-media', 'completa, com estimativa'], 'incompleto': ['🟠', 'b-parc', 'divisão incompleta'], 'sem divisão': ['🔴', 'b-baixa', 'sem divisão'] };
+
+function confianca(c) {
+  c = (c || '').toLowerCase();
+  if (c.startsWith('alta')) return ['b-alta', 'confiança alta'];
+  if (c.startsWith('baixa')) return ['b-baixa', 'confiança baixa'];
+  if (c.startsWith('media')) return ['b-media', 'confiança média'];
+  return ['b-sem', 'sem divisão'];
+}
+function situacao(t) { return t.info && t.info.situacao; }
+function jpVolumes(t) { return t.info && t.info.lancamentos && t.info.lancamentos.japao && t.info.lancamentos.japao.volumes; }
+
+function tagsDe(t) {
+  const tags = [];
+  if (t.info) tags.push(situacao(t) || 'situação desconhecida');
+  if (t.formato) tags.push(t.formato);
+  if (t.qualidade) { const q = QUALIDADE[t.qualidade[0]]; if (q) tags.push(q[0] + ' ' + q[2]); }
+  tags.push(t.volumes_mapeados ? confianca(t.confianca)[1] : 'sem divisão');
+  if ((t.fonte || '').includes('ESTIMATIVA')) tags.push('divisão estimada');
+  if ((t.fonte || '').startsWith('manual')) tags.push('divisão manual');
+  if (t.sugestao) tags.push('sugestão para revisar');
+  if (t.busca || t.busca_info) tags.push('buscando');
+  if (t.fora_de_volume.length) tags.push('fora de volume');
+  if (t.ultimo_volume != null && !t.ultimo_volume_completo) tags.push('último volume incompleto');
+  if (t.info && t.info.lancamentos && t.info.lancamentos.brasil) tags.push('lançado no Brasil');
+  const jp = jpVolumes(t);
+  if (jp && t.volumes.length && jp > Math.max(...t.volumes.map(v => v.volume))) tags.push('saiu volume que você não tem');
+  if (t.duplicados.length) tags.push('possíveis duplicados');
+  if ((t.incompletos || []).length) tags.push('capítulo incompleto');
+  if (t.em_outra_pasta) tags.push('duplicado em outra pasta');
+  const completos = t.volumes.filter(v => v.capitulos.length && !v.faltando.length);
+  if (completos.some(v => !v.leitor)) tags.push('falta enviar ao leitor');
+  else if (completos.length) tags.push('tudo no leitor');
+  return [...new Set(tags)];
+}
+
+function passaFiltros(t) {
+  const tg = tagsDe(t);
+  for (const [, ts] of GRUPOS) {
+    const ativos = ts.map(([n]) => n).filter(n => filtros.has(n));
+    if (ativos.length && !ativos.some(n => tg.includes(n))) return false;
+  }
+  return true;
+}
+
+function renderFiltros() {
+  const cont = {};
+  dados.titulos.forEach(t => tagsDe(t).forEach(g => cont[g] = (cont[g] || 0) + 1));
+  $('filtros-corpo').innerHTML = `<div class="grupos">${GRUPOS.map(([nome, ts]) => `
+      <div class="grupo"><h5>${nome}</h5>${ts.map(([n]) => `
+        <label class="${cont[n] ? '' : 'zero'}"><input type="checkbox" data-filtro="${esc(n)}" ${filtros.has(n) ? 'checked' : ''}> ${esc(n)} <small>${cont[n] || 0}</small></label>`).join('')}
+      </div>`).join('')}</div>
+    <div class="pop-pe"><span>Dentro de um grupo vale qualquer um; entre grupos, precisa ter todos.</span>
+      <span class="limpa" data-limpar-filtros>limpar tudo</span></div>`;
+  $('nfiltros').textContent = filtros.size ? `(${filtros.size})` : '';
+  $('filtros-ativos').innerHTML = [...filtros].map(n =>
+    `<span class="fchip badge ${CLS_TAG[n] || 'b-sem'}">${esc(n)}<button data-tirar-filtro="${esc(n)}" title="Tirar filtro">×</button></span>`).join('')
+    + (filtros.size > 1 ? '<span class="limpa" data-limpar-filtros>limpar filtros</span>' : '');
+}
+
+// ------------------------------------------------------------ ordenação
+function ordenar(lista) {
+  const nome = (a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR', { sensitivity: 'base' });
+  const por = (chave, desc) => (a, b) => {
+    const x = a[chave], y = b[chave];
+    if (x == null && y == null) return nome(a, b);
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * (desc ? -1 : 1) || nome(a, b);
+  };
+  const f = { az: nome, za: (a, b) => -nome(a, b), 'add-novo': por('adicionado_em', true), 'add-velho': por('adicionado_em', false),
+              'lanc-novo': por('ultimo_lancamento', true), 'inicio-novo': por('ano_inicio', true), 'inicio-velho': por('ano_inicio', false) }[ordem] || nome;
+  return lista.slice().sort(f);
+}
+
+// ------------------------------------------------------------ origem da divisão
+function clsOrigem(o) {
+  o = o || '';
+  // as fontes oficiais vem do painel; a ultima biblioteca guardada (abertura) pode ainda nao ter a lista
+  const oficiais = (dados && dados.fontes_oficiais) || ['MangaDex', 'Wikipedia', 'Volume importado', 'Conferida por você'];
+  if (oficiais.some(f => o.startsWith(f))) return 'b-alta';
+  if (/^(Estimativa|Média)/.test(o)) return 'b-media';
+  if (/^(Manual|Suas pastas|Lista|Pasta)/.test(o)) return 'b-prop';
+  return 'b-sem';
+}
+function resumoOrigem(t) {
+  // agrupa volumes seguidos com a mesma origem: "Wikipedia 1–6", "Estimativa 7–9"
+  const g = [];
+  for (const v of t.volumes) {
+    const o = v.origem || 'não informada';
+    const u = g[g.length - 1];
+    if (u && u.o === o) u.b = v.volume; else g.push({ o, a: v.volume, b: v.volume });
+  }
+  return g;
+}
+function selosOrigem(t) {
+  return resumoOrigem(t).map(x => `<span class="badge ${clsOrigem(x.o)}" title="Origem da divisão">${esc(x.o)} ${x.a === x.b ? x.a : x.a + '–' + x.b}</span>`).join('');
+}
+
+// ------------------------------------------------------------ peças visuais
+function imgCapa(url, titulo) {
+  return url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+}
+function marcasCard(t) {
+  const m = [];
+  if (t.sugestao) m.push('<span class="marca-p b-revisar" title="Sugestão para revisar">sugestão</span>');
+  if (t.duplicados.length) m.push(`<span class="marca-p b-baixa" title="Possíveis duplicados">${t.duplicados.length} dup.</span>`);
+  if ((t.incompletos || []).length) m.push(`<span class="marca-p ${t.incompletos.some(x => x.nivel === 'vazio') ? 'b-baixa' : 'b-parc'}" title="Capítulos incompletos">${t.incompletos.length} inc.</span>`);
+  if (t.em_outra_pasta) m.push('<span class="marca-p b-baixa" title="Também está em outra pasta">2 pastas</span>');
+  if (emBusca(t)) m.push('<span class="marca-p b-busca" title="Buscando">…</span>');
+  return m.join('');
+}
+function textoVolumes(t) {
+  const jp = jpVolumes(t);
+  if (!t.volumes_mapeados) return 'sem divisão';
+  return `Vol ${t.ultimo_volume ?? '—'}${jp ? ` / ${jp}` : ''}`;
+}
+
+function renderColecao() {
+  const q = $('busca').value.trim().toLowerCase();
+  const lista = ordenar(dados.titulos.filter(t => (!q || t.titulo.toLowerCase().includes(q)) && passaFiltros(t)));
+  renderRodape(lista.length);
+  if (dados.primeira_vez) {      // ninguem escolheu as pastas ainda (item 4a: sem pasta padrao pessoal)
+    $('colecao').innerHTML = `<div class="painel" style="max-width:640px;margin:40px auto;text-align:center">
+      <h3>Comece escolhendo onde estão seus mangás</h3>
+      <div class="meta" style="margin:8px 0 14px">Escolha a pasta onde você guarda os mangás (pastas de capítulos ou volumes, ou arquivos .cbz).
+        Dá para adicionar outras depois em Configurações. Nada é mexido até você importar.</div>
+      <button class="peq" id="primeira-pasta">Escolher pasta…</button></div>`;
+    return;
+  }
+  if (!lista.length) { $('colecao').innerHTML = '<div class="vazio">Nenhum título com esse filtro.</div>'; return; }
+  const erro = dados.erro ? `<div class="erro">${esc(dados.erro)}</div>` : '';
+  if (vista === 'grade') {
+    $('colecao').innerHTML = erro + `<div class="grade">${lista.map(t => {
+      const sit = situacao(t);
+      return `<div class="card ${t.uid === sel ? 'sel' : ''}" data-t="${esc(t.uid)}" title="${esc(t.titulo)}${t.em_outra_pasta ? ' — ' + esc(t.pasta_raiz) : ''}">
+        <div class="capa"><div class="sem">${esc(t.titulo)}</div>${imgCapa(t.capa)}<div class="marcas">${marcasCard(t)}</div></div>
+        <div class="nome">${esc(t.titulo)}</div>
+        <div class="sub">${sit ? `<span class="ponto" style="background:${SITUACAO_COR[sit] || 'var(--muted)'}" title="${esc(sit)}"></span>` : ''}${esc(textoVolumes(t))} · cap ${esc(t.ultimo_capitulo ?? '—')}</div>
+      </div>`;
+    }).join('')}</div>`;
+  } else {
+    $('colecao').innerHTML = erro + `<div class="lista-t">
+      <div class="linha cab"><span></span><span>Título</span><span>Volumes</span><span>Último volume</span><span>Último cap.</span><span>Fora de vol.</span></div>
+      ${lista.map(t => {
+        const sit = situacao(t);
+        const [cls, txt] = t.volumes_mapeados ? confianca(t.confianca) : ['b-sem', 'sem divisão'];
+        const jp = jpVolumes(t);
+        return `<div class="linha ${t.uid === sel ? 'sel' : ''}" data-t="${esc(t.uid)}">
+          <div class="mini">${imgCapa(t.capa)}</div>
+          <div><div class="nome">${esc(t.titulo)}</div>
+            <div class="badges">${sit ? `<span class="badge ${SITUACAO_CLS[sit] || 'b-sem'}">${esc(sit)}</span>` : ''}<span class="badge ${cls}">${txt}</span>
+              ${t.sugestao ? '<span class="badge b-revisar">sugestão</span>' : ''}${t.duplicados.length ? '<span class="badge b-baixa">duplicados</span>' : ''}</div></div>
+          <div class="num"><b>${t.volumes_mapeados}</b>${jp ? `de ${jp} lançados` : ''}</div>
+          <div class="num"><b>${t.ultimo_volume != null ? 'Vol ' + pad(t.ultimo_volume) : '—'} ${t.ultimo_volume != null ? (t.ultimo_volume_completo ? '<span class="ok">✓</span>' : '<span class="badge b-parc">incompleto</span>') : ''}</b></div>
+          <div class="num"><b>${esc(t.ultimo_capitulo ?? '—')}</b></div>
+          <div class="num"><b>${t.fora_de_volume.length}</b></div>
+        </div>`;
+      }).join('')}</div>`;
+  }
+}
+
+function renderRodape(mostrando) {
+  const versao = `<span class="versao" title="Meus mangás — parte Biblioteca">Meus mangás v${esc(VERSAO_CURTA(dados.versao))}</span>`;
+  if (aba !== 'biblioteca') { $('rodape').innerHTML = versao; return; }  // nas outras abas só a versão
+  const total = dados.titulos.length;
+  const pastas = (dados.pastas || []).length;
+  $('rodape').innerHTML = `<span><b>${total}</b> títulos${mostrando != null && mostrando !== total ? ` · mostrando <b>${mostrando}</b>` : ''}${pastas > 1 ? ` · ${pastas} pastas` : ''}</span>
+    <span class="leg-i">Situação: ${Object.entries(SITUACAO_COR).map(([n, c]) => `<span class="leg-i"><span class="ponto" style="background:${c}"></span>${n}</span>`).join(' ')}</span>
+    <span class="leg-i">Divisão: <span class="badge b-alta">fonte oficial ou conferida</span><span class="badge b-media">estimativa</span><span class="badge b-prop">sua</span></span>${versao}`;
+}
+// "0.5.0" aparece como "0.5"; "0.5.1" aparece inteiro
+const VERSAO_CURTA = v => String(v || '?').replace(/\.0$/, '');
+
+// ------------------------------------------------------------ painel lateral
+function badgeStatus(s) {
+  return s === 'organizado' ? '<span class="badge b-org">na pasta</span>'
+       : s === 'parcial' ? '<span class="badge b-parc">parcial</span>'
+       : '<span class="badge b-prop">proposto</span>';
+}
+
+function linhaAnime(t) {
+  const a = t.anime;
+  if (!a) return t.info ? '<div class="origens"><span class="num">📺 Anime: ainda não buscado (⋯ Mais ações › Atualizar situação e lançamentos)</span></div>' : '';
+  if (!a.tem) return '<div class="origens"><span class="num">📺 Sem anime</span></div>';
+  const lista = a.animes || [];
+  const series = lista.filter(x => ['TV', 'TV_SHORT', 'ONA'].includes(x.formato));
+  const filmes = lista.filter(x => x.formato === 'MOVIE').length;
+  const eps = series.reduce((s, x) => s + (x.episodios || 0), 0);
+  const anos = lista.map(x => x.ano).filter(Boolean);
+  const ultimo = series[series.length - 1] || lista[lista.length - 1];
+  const resumo = [
+    series.length ? `${series.length} temporada${series.length > 1 ? 's' : ''}` : '',
+    eps ? `${eps} eps` : '',
+    filmes ? `${filmes} filme${filmes > 1 ? 's' : ''}` : '',
+    anos.length ? (Math.min(...anos) === Math.max(...anos) ? Math.min(...anos) : `${Math.min(...anos)}–${Math.max(...anos)}`) : '',
+    ultimo && ultimo.situacao && ultimo.situacao !== 'terminou' ? (series.length > 1 ? 'última: ' : '') + ultimo.situacao : '',
+  ].filter(Boolean).join(' · ');
+  const dica = [...lista.map(x => `${x.titulo} (${[x.formato, x.ano, x.episodios ? x.episodios + ' eps' : '', x.situacao].filter(Boolean).join(', ')})`),
+    a.mu_inicio ? 'MangaUpdates — começa: ' + a.mu_inicio : '', a.mu_fim ? 'MangaUpdates — termina: ' + a.mu_fim : '',
+    a.manual ? 'Capítulo final digitado por você' : ''].filter(Boolean).join('\n');
+  let onde;
+  if (a.so_volume) onde = `vai até o <b>vol. ${a.ate_volume}</b> → continuar no vol. ${a.continuar_vol}`;
+  else if (a.ate_capitulo == null) onde = '<span style="color:var(--warn)">não sei onde para</span>';
+  else if (a.original) onde = `vai até o <b>cap. ${esc(a.ate_capitulo)}</b> da versão ${esc(a.original)} (original)${a.manual ? ' ✎' : ''}`;
+  else onde = `vai até o <b>cap. ${esc(a.ate_capitulo)}${a.ate_volume != null ? ` (vol. ${a.ate_volume})` : ''}</b>${a.manual ? ' ✎' : ''} → continuar no cap. ${esc(a.continuar_cap)}${a.continuar_vol != null ? ` (vol. ${a.continuar_vol})` : ''}`;
+  return `<div class="origens" title="${esc(dica)}"><span class="num">📺 Anime${resumo ? ': ' + esc(resumo) : ''} · ${onde}</span></div>`;
+}
+
+function blocoLancamentos(t) {
+  const inf = t.info;
+  if (!inf) return `<div class="meta">${t.busca_info ? 'Procurando situação da série e lançamentos…' : 'Ainda sem dados de lançamento.'}</div>`;
+  const L = inf.lancamentos || {};
+  const caixa = (rotulo, p, vazio) => `<div class="pais"><div class="p">${rotulo}</div>${
+    p && (p.volumes || p.editora)
+      ? `<b>${p.volumes ? 'Vol. ' + p.volumes : 'Lançado'}</b><div class="num">${[p.data, p.editora, p.situacao].filter(Boolean).map(esc).join(' · ')}</div>`
+        + (p.proximo ? `<div class="num">próximo: vol. ${esc(p.proximo.volume)} em ${esc(p.proximo.data)}</div>` : '')
+      : `<b style="color:var(--muted)">—</b><div class="num">${vazio}</div>`}</div>`;
+  return `
+    <div class="lanc">
+      ${caixa(({ ko: 'Coreia (original)', zh: 'China (original)', 'zh-hk': 'China (original)' })[inf.lingua] || 'Japão', L.japao, 'não encontrado')}
+      ${caixa('EUA', L.eua, 'não licenciado ou não encontrado')}
+      ${caixa('Brasil', L.brasil && { ...L.brasil, data: L.brasil.volumes ? null : 'nº de volumes não informado' }, 'não encontrado')}
+    </div>
+    <div class="fontes-info">Buscado em ${esc(inf.buscado_em)} ·
+      ${(inf.fontes || []).map(f => `<a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.nome)} ↗</a>`).join('')}
+    </div>`;
+}
+
+function blocoSugestao(t) {
+  const atual = {};
+  t.volumes.forEach(v => atual[v.volume] = v.de + '–' + v.ate);
+  return `<div class="sug">
+      <div class="meta">Buscado em ${esc(t.sugestao.buscado_em)}. Verde = volume novo; laranja = diferente do que está no mapa hoje.</div>
+      ${t.sugestao.fontes.map(f => {
+        const vs = Object.entries(f.volumes).sort((a, b) => a[1][0] - b[1][0]);
+        const melhor = f.fonte === t.sugestao.sugerida;
+        return `<div class="fonte ${melhor ? 'melhor' : ''}">
+          <div class="cab"><b>${esc(f.fonte)}</b>
+            ${melhor ? '<span class="badge b-org">recomendada</span>' : ''}
+            <span class="num">${vs.length} vol.${f.batem ? ` · ${f.batem} batem` : ''}${f.novos && t.volumes.length ? ` · ${f.novos} novos` : ''}${f.diferentes ? ` · ${f.diferentes} diferentes` : ''}</span>
+            ${f.link ? `<a href="${esc(f.link)}" target="_blank" rel="noopener">fonte ↗</a>` : ''}
+            ${vs.length ? `<span style="margin-left:auto; display:flex; gap:6px"><button class="sec peq" data-editar-sug="${esc(f.fonte)}" title="Abre esta divisão no editor, com as barras de páginas, para conferir e ajustar antes de salvar">Abrir no editor</button><button class="peq" data-acao="aprovar" data-fonte="${esc(f.fonte)}">Usar esta</button></span>` : ''}
+          </div>
+          ${f.detalhe ? `<div class="num" style="margin-bottom:4px">${esc(f.detalhe)}</div>` : ''}
+          ${vs.length ? `<div class="vchips">${vs.map(([v, [a, b]]) => {
+            const txt = `${a}–${b}`, cls = !(v in atual) ? 'novo' : (atual[v] !== txt ? 'dif' : '');
+            const o = f.ocupacao && f.ocupacao[v];
+            const oc = o != null ? ` · ${Math.round(o * 100)}%${o > 0.95 || o < 0.8 ? ' ⚠' : ''}` : '';
+            return `<span class="vchip ${t.volumes.length ? cls : ''}">V${v}: ${txt}${oc}</span>`;
+          }).join('')}</div>
+          ${f.estimados && f.estimados.length ? `<div class="num" style="margin-top:4px">Estimados: vols. ${f.estimados[0]}–${f.estimados[f.estimados.length - 1]}. A % é quanto das páginas do volume publicado os seus capítulos ocupam; o normal fica entre 80% e 95%.</div>` : ''}
+          ${f.conferir && f.conferir.length ? `<div class="num" style="color:var(--warn)">⚠ Conferir os vols. ${f.conferir.join(', ')} (fora de 80–95%). Use "Abrir no editor" para ver e ajustar.</div>` : ''}
+          ${f.aviso ? `<div class="num" style="color:var(--warn)">${esc(f.aviso)}</div>` : ''}
+          ${f.sobrando ? `<div class="num">${esc(f.sobrando)}</div>` : ''}` : `<div class="num">${esc(f.aviso || 'nada encontrado')}</div>`}
+        </div>`;
+      }).join('')}
+      <div class="acoes" style="margin-top:10px"><button class="sec peq" data-acao="descartar">Descartar sugestões</button></div>
+    </div>`;
+}
+
+function blocoVolumes(t) {
+  if (!t.volumes.length) return '<div class="meta">Ainda não há divisão por volume para este título. Use "Dividir manualmente" ou "Procurar divisão" em ⋯ Mais ações.</div>';
+  return t.volumes.map(v => {
+    // Na visualização não há barra de páginas: ela só aparece ao separar (editor manual e sugestões de estimativa)
+    const aberto = volAbertos.has(t.titulo + '|' + v.volume);
+    return `<div class="vol ${aberto ? 'aberto' : ''}" data-vol="${v.volume}">
+      <div class="vol-l" data-abre-vol="${v.volume}">
+        <div class="mini ${v.capa ? 'zoom' : ''}" ${v.capa ? `data-ampliar="${v.volume}" title="Ver a capa maior"` : ''}>${imgCapa(v.capa)}</div>
+        <div class="vol-n">Vol ${pad(v.volume)}<small>caps. ${esc(v.de)}–${esc(v.ate)}</small></div>
+        <div>
+          <div class="num">${v.capitulos.length} cap. · ${v.paginas_caps} pág${v.faltando.length ? ` · <span style="color:var(--bad)">faltam ${v.faltando.length}</span>` : ''}${(() => { const n = v.capitulos.filter(c => (t.incompletos || []).some(x => x.nome === c.nome)).length; return n ? ` · <span style="color:var(--warn)">${n} incompleto(s)</span>` : ''; })()}</div>
+        </div>
+        <div>${v.marcado_incompleto ? '<span class="badge b-baixa" title="Você marcou: faltam capítulos neste volume">faltam capítulos</span> ' : v.parece_incompleto ? `<span class="badge b-parc" title="Este volume tem só ${Math.round(v.parece_incompleto * 100)}% das páginas da média dos anteriores. Se faltarem capítulos, marque &quot;Faltam capítulos&quot; no editor de divisão.">parece incompleto?</span> ` : ''}<span class="badge ${clsOrigem(v.origem)}" title="De onde veio a divisão deste volume">${esc(v.origem || 'origem ?')}</span>${v.status !== 'proposto' ? ' ' + badgeStatus(v.status) : ''}${v.leitor_desatualizado ? ' <span class="badge b-parc" title="O .cbz foi gerado de novo depois de ir para o leitor (ou o do leitor é outro arquivo)">Leitor desatualizado</span>' : ''}${v.cbz_desatualizado && v.cbz_desatualizado.length ? ` <span class="badge b-parc" title="${esc(v.cbz_desatualizado.join('; '))}">cbz desatualizado</span>` : v.cbz ? ' <span class="badge b-org">cbz</span>' : ''}</div>
+        <div class="vol-k"><label title="Marque quando enviar este volume para o leitor"><input type="checkbox" data-leitor="${v.volume}" ${v.leitor ? 'checked' : ''}> Leitor</label></div>
+      </div>
+      <div class="vol-d">
+        <div class="chips">${v.capitulos.map(c => {
+          const inc = (t.incompletos || []).find(x => x.nome === c.nome);
+          return `<span class="chip" ${inc ? `style="background:var(${inc.nivel === 'vazio' ? '--bad-bg' : '--warn-bg'});color:var(${inc.nivel === 'vazio' ? '--bad' : '--warn'})" title="${inc.nivel === 'vazio' ? 'Quase vazio' : 'Bem menor que o normal'} (~${t.pag_normal} pág.)"` : ''}>${esc(c.nome)} <small>${c.paginas}p</small></span>`;
+        }).join('') || '<span class="num">nenhum capítulo seu</span>'}</div>
+        ${dados.usar_biblioteca && v.status === 'organizado' ? `<div style="margin-top:6px"><button class="sec peq" data-gerar-cbz="${v.volume}">${v.cbz ? 'Gerar o .cbz de novo' : 'Gerar .cbz'}</button>
+          ${v.cbz ? ` <button class="sec peq" data-enviar-leitor="${v.volume}">${v.leitor ? 'Enviar ao leitor de novo' : 'Enviar ao leitor'}</button>` : ''}</div>` : ''}
+        ${v.faltando.length ? `<div class="falta">Você não tem: ${v.faltando.join(', ')}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function blocoIncompletos(t) {
+  return `<div class="meta">O normal deste título é ~${t.pag_normal} páginas por capítulo. 🟥 = 3 páginas ou menos (com certeza quebrado); 🟧 = menos da metade do normal (pode ser só um capítulo curto: confira).</div>
+    ${t.incompletos.map(x => `<div style="margin-bottom:6px; display:flex; gap:8px; align-items:center">
+      <span>${x.nivel === 'vazio' ? '🟥' : '🟧'}</span><span class="chip">${esc(x.nome)} <small>${x.paginas}p</small></span>
+      <button class="sec peq" data-inc="${esc(x.chave)}" title="Some com este alerta. Se o capítulo mudar de tamanho (ex.: você baixou de novo), ele volta.">Não está incompleto</button></div>`).join('')}
+    ${t.incompletos_ignorados ? `<div class="num" style="margin-top:6px">${t.incompletos_ignorados} alerta(s) ignorado(s) · ver em Configurações › Alertas ignorados</div>` : ''}`;
+}
+
+function blocoDuplicados(t) {
+  return `${t.duplicados.map(d => `<div style="margin-bottom:6px"><span class="chip">${esc(d.inteiro)} <small>${d.paginas}p</small></span> = ${d.partes.map(n => `<span class="chip">${esc(n)}</span>`).join(' ')}
+      <span class="num">(${d.paginas_partes}p nas partes${d.parecido ? ' — mesmo tamanho' : ' — tamanhos diferentes, confira'})</span>
+      <button class="sec peq" data-dup="${esc(d.chave)}" title="Some com este alerta. Se aparecer uma parte nova desse capítulo, ele volta.">Não é duplicado</button></div>`).join('')}
+    <div class="meta" style="margin:6px 0 0">O painel não apaga nada; confira e apague na pasta.</div>
+    ${t.duplicados_ignorados ? `<div class="num" style="margin-top:6px">${t.duplicados_ignorados} alerta(s) ignorado(s) · ver em Configurações › Alertas ignorados</div>` : ''}`;
+}
+
+function sec(id, titulo, conteudo, aberto, contagem) {
+  const k = 'sec:' + id;
+  const salvo = localStorage.getItem(k);
+  const open = salvo == null ? aberto : salvo === '1';
+  return `<details class="sec" data-sec="${id}" ${open ? 'open' : ''}><summary>${titulo}${contagem != null ? `<span class="num">${contagem}</span>` : ''}</summary><div class="corpo">${conteudo}</div></details>`;
+}
+
+function renderLado() {
+  const lado = $('lado');
+  const t = sel && achar(sel);
+  $('bib').classList.toggle('com-lado', !!t);
+  if (!t) { lado.hidden = true; lado.innerHTML = ''; return; }
+  const scroll = lado.scrollTop;
+  lado.hidden = false;
+  const editando = editor && editor.uid === t.uid;
+  lado.classList.toggle('largo', !!editando);
+  if (editando) { lado.innerHTML = blocoEditor(t); return; }
+  const sit = situacao(t);
+  const [cls, txt] = t.volumes_mapeados ? confianca(t.confianca) : ['b-sem', 'sem divisão'];
+  const jp = jpVolumes(t);
+  const ocupado = !!(emBusca(t));
+  lado.innerHTML = `
+    <div class="det-cab">
+      <div class="capa ${t.capa ? 'zoom' : ''}" ${t.capa ? `data-ampliar="titulo" title="Ver a capa maior"` : ''}><div class="sem">sem capa</div>${imgCapa(t.capa)}</div>
+      <div>
+        <h2>${esc(t.titulo)}</h2>
+        <div class="badges">${sit ? `<span class="badge ${SITUACAO_CLS[sit] || 'b-sem'}">${esc(sit)}</span>` : ''}<span class="badge ${cls}">${txt}</span>
+          ${t.busca ? `<span class="badge b-busca">${t.busca === 'estimando' ? 'estimando…' : esc(t.busca === 'buscando' ? 'buscando divisão…' : t.busca)}</span>` : ''}
+          ${t.busca_capas ? '<span class="badge b-busca">buscando capas…</span>' : ''}
+          ${t.info && t.info.lancamentos && t.info.lancamentos.brasil ? '<span class="badge b-br">lançado no Brasil</span>' : ''}
+          ${t.em_outra_pasta ? `<span class="badge b-baixa" title="Este título também está em outra pasta">duplicado em outra pasta</span>` : ''}
+          ${seloFormato(t)}${seloExtra(t)}
+          ${t.formato ? `<span class="badge ${CLS_TAG[t.formato] || 'b-sem'}" title="Como os arquivos vieram${t.formato_corrigido ? ' (corrigido por você)' : ' (detectado sozinho)'}">${esc(t.formato)}${t.formato_corrigido ? ' ✎' : ''}</span>` : ''}</div>
+        ${t.qualidade && QUALIDADE[t.qualidade[0]] ? `<div class="origens"><span class="badge ${QUALIDADE[t.qualidade[0]][1]}" title="${esc(t.qualidade[1].join(' · '))}">${QUALIDADE[t.qualidade[0]][0]} ${esc(QUALIDADE[t.qualidade[0]][2])}</span><span class="num">${esc(t.qualidade[1].join(' · '))}</span></div>` : ''}
+        ${t.volumes.length ? `<div class="origens"><span class="num">Divisão:</span> ${selosOrigem(t)}</div>` : ''}
+        ${linhaAnime(t)}
+        <div class="stats">
+          <div class="num">Volumes<b>${t.volumes_mapeados}${jp ? ` <small class="num">de ${jp}</small>` : ''}</b></div>
+          <div class="num">Último volume<b>${t.ultimo_volume != null ? 'Vol ' + pad(t.ultimo_volume) + (t.ultimo_volume_completo ? ' <span class="ok">✓</span>' : ' <span class="badge b-parc">incompleto</span>') : '—'}</b></div>
+          <div class="num">Último capítulo<b>${esc(t.ultimo_capitulo ?? '—')}</b></div>
+          <div class="num">Capítulos baixados<b>${t.total_capitulos}${t.leitor_enviados ? ` <small class="num">· ${t.leitor_enviados} vol. no leitor</small>` : ''}</b></div>
+        </div>
+      </div>
+      <div><button class="icone" data-fechar title="Fechar">✕</button></div>
+    </div>
+    <div class="det-acoes">
+      <button class="peq" data-acao="editar">Dividir manualmente</button>
+      <div class="menu" id="menu-acoes">
+        <button class="leve peq" data-abre-menu>⋯ Mais ações</button>
+        <div class="menu-corpo">
+          <button data-acao="buscar" ${t.busca ? 'disabled' : ''}>${t.volumes.length ? 'Procurar volumes novos' : 'Buscar divisão'}<small>${esc(nomesFontes('divisao') || 'nenhuma fonte ligada')}; nada muda até você aprovar</small></button>
+          ${nomesFontes('paginas') ? `<button data-acao="estimar" ${t.busca ? 'disabled' : ''}>Estimar pelas páginas${t.volumes.length ? ' (volumes novos)' : ''}<small>${t.volumes.length ? `só depois do vol. ${t.volumes[t.volumes.length - 1].volume}; ` : ''}${esc(nomesFontes('paginas'))} + soma sem passar do volume</small></button>` : ''}
+          ${t.volumes.length && nomesFontes('paginas') ? `<button data-acao="estimar0" ${t.busca ? 'disabled' : ''}>Refazer estimativa do zero<small>recalcula todos os volumes; só muda se você aprovar</small></button>` : ''}
+          <button data-acao="colar">Colar lista de volumes<small>a sua lista pronta: "vol 1 -- 1 - 9"…</small></button>
+          <button data-acao="agrupar" ${t.volumes.length ? '' : 'disabled'}>Agrupar capítulos soltos em volumes<small>pela média de páginas dos seus volumes anteriores</small></button>
+          <button data-acao="info" ${t.busca_info ? 'disabled' : ''}>Atualizar situação e lançamentos</button>
+          <button data-acao="formato">Formato: ${esc(t.formato || '?')}<small>${t.formato_corrigido ? 'corrigido por você' : 'detectado sozinho'}; clique para corrigir</small></button>
+          <button data-acao="serie">Série errada? Escolher a certa<small>${t.serie_fixa ? 'hoje: ' + esc(t.serie_fixa) : 'cole o link da série (' + esc(nomesFontes('link_serie') || 'nenhuma fonte ligada') + ')'}</small></button>
+          <button data-acao="anime">Anime: onde para no mangá<small>${t.anime && t.anime.manual ? `hoje: cap. ${esc(t.anime.ate_capitulo)} (digitado por você)` : 'digite o capítulo, se o MangaUpdates não souber ou errar'}</small></button>
+          <button data-acao="capas" ${t.busca_capas ? 'disabled' : ''}>Buscar capas de novo<small>${esc(nomesFontes('capas') || 'nenhuma fonte de capas ligada')}</small></button>
+          ${t.historico ? `<button data-acao="desfazer">Desfazer última mudança<small>${esc(t.historico)}</small></button>` : ''}
+          ${dados.usar_biblioteca && t.volumes.length ? `<button data-acao="organizar">${t.volumes_organizados ? 'Organizar em volumes de novo' : 'Organizar em volumes'}<small>move os capítulos para "${esc(t.titulo)} - Volume XX"; mostra antes o que vai fazer</small></button>` : ''}
+          ${dados.usar_biblioteca && t.volumes_organizados ? `<button data-acao="gerar-cbz">Gerar .cbz dos volumes organizados<small>${esc(dados.pasta_cbz)}\\${esc(t.titulo)}; mostra antes o que vai fazer</small></button>` : ''}
+          ${dados.usar_biblioteca && t.volumes.some(v => v.cbz) ? `<button data-acao="enviar-leitor">Enviar ao leitor<small>os volumes com .cbz, pelo cabo; mostra antes o que vai fazer</small></button>` : ''}
+          ${t.volumes.length ? `<button data-acao="conferidos">Volumes conferidos no sumário oficial<small>${(() => { const c = t.volumes.filter(v => v.origem === 'Conferida por você').map(v => v.volume); return c.length ? 'hoje: ' + faixaNumeros(c) : 'nenhum ainda'; })()}; contam como oficial (✅)</small></button>` : ''}
+          ${t.menu_extra ? `<button data-acao="marcacao">${esc(t.menu_extra.texto)}<small>${esc(t.menu_extra.dica || '')}</small></button>` : ''}
+          ${dados.usar_biblioteca ? `<button data-acao="excluir">Excluir da biblioteca<small>vai para a lixeira da biblioteca; dá para restaurar em Configurações</small></button>` : ''}
+        </div>
+      </div>
+      ${ocupado ? '<span class="num">buscando…</span>' : ''}
+      ${(t.leitor_desatualizados || []).length ? `<span class="num" style="color:var(--warn)">⚠ ${pl(t.leitor_desatualizados.length, 'volume desatualizado', 'volumes desatualizados')} no leitor
+        <button class="leve peq" data-leitor-reenviar="${t.leitor_desatualizados.join(',')}">Enviar de novo só ${t.leitor_desatualizados.length === 1 ? 'esse' : 'esses'}</button></span>` : ''}
+      ${(t.cbz_desatualizados || []).length && !(cbzEst && cbzEst.rodando) ? `<span class="num" style="color:var(--warn)">⚠ ${pl(t.cbz_desatualizados.length, '.cbz desatualizado', '.cbz desatualizados')}
+        <button class="leve peq" data-cbz-refazer="${t.cbz_desatualizados.join(',')}">Gerar de novo só ${t.cbz_desatualizados.length === 1 ? 'esse' : 'esses'}</button></span>` : ''}
+      ${(() => { const its = ((envioEst && envioEst.itens) || []).filter(x => x.titulo === t.titulo && (x.status === 'na fila' || x.status === 'enviando'));
+        const a = its.find(x => x.status === 'enviando');
+        return its.length ? `<span class="num">enviando ao leitor${a ? ': vol. ' + a.volume : ''} · ${pl(its.length, 'falta', 'faltam')} ${its.length}</span>` : ''; })()}
+      ${cbzEst && cbzEst.rodando && cbzEst.titulo === t.titulo ? `<span class="num">gerando .cbz: vol. ${cbzEst.volume ?? '…'} (${Math.min((cbzEst.feitos || 0) + 1, cbzEst.total || 1)} de ${cbzEst.total || '?'})</span>` : ''}
+    </div>
+    ${t.sugestao ? sec('sug', '💡 Sugestões para revisar', blocoSugestao(t), true, t.sugestao.fontes.length + ' fontes') : ''}
+    ${(t.incompletos || []).length ? sec('inc', '⚠️ Capítulos incompletos', blocoIncompletos(t), true, t.incompletos.length) : ''}
+    ${t.duplicados.length ? sec('dup', '⚠️ Possíveis duplicados', blocoDuplicados(t), true, t.duplicados.length) : ''}
+    ${sec('vol', 'Volumes', blocoVolumes(t), true, t.volumes.length)}
+    ${t.fora_de_volume.length ? sec('fora', 'Fora de volume', `<div class="chips">${t.fora_de_volume.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>
+      ${t.volumes.length ? '<div class="acoes" style="margin-top:8px"><button class="sec peq" data-acao="agrupar">Agrupar em volumes pela média de páginas</button><span class="num">vira uma sugestão para você aprovar</span></div>' : ''}`, false, t.fora_de_volume.length) : ''}
+    ${sec('lanc', 'Lançamentos', blocoLancamentos(t), true)}
+    ${sec('orig', 'Origem da divisão', `${t.volumes.length ? `<div class="origens" style="margin-bottom:6px">${selosOrigem(t)}</div>` : ''}<div class="meta" style="margin:0">${esc(t.fonte)}${t.obs ? '<br>' + esc(t.obs) : ''}${t.serie_fixa ? '<br>Série escolhida por você: ' + esc(t.serie_fixa) : ''}</div>`, false)}
+  `;
+  lado.scrollTop = scroll;
+}
+
+// ------------------------------------------------------------ janela de confirmação do painel
+// Substitui as caixas do navegador (que ficam presas no topo) por uma janela centralizada.
+function dialogo({ titulo = '', texto = '', ok = 'OK', cancelar = 'Cancelar', campo = null, perigo = false, area = false, dica = 'cole o link aqui' }) {
+  return new Promise(resolve => {
+    const fundo = document.createElement('div');
+    fundo.className = 'dlg-fundo';
+    fundo.innerHTML = `<div class="dlg" role="dialog" aria-modal="true">
+      ${titulo ? `<h3>${esc(titulo)}</h3>` : ''}
+      <div class="dlg-texto">${esc(texto).replace(/\n/g, '<br>')}</div>
+      ${campo !== null ? (area ? `<textarea class="dlg-campo" rows="10" placeholder="${esc(dica)}">${esc(campo)}</textarea>`
+                               : `<input type="text" class="dlg-campo" value="${esc(campo)}" placeholder="${esc(dica)}">`) : ''}
+      <div class="dlg-botoes">
+        ${cancelar ? `<button class="leve" data-r="0">${esc(cancelar)}</button>` : ''}
+        <button class="${perigo ? 'perigo' : ''}" data-r="1">${esc(ok)}</button>
+      </div></div>`;
+    document.body.appendChild(fundo);
+    const inp = fundo.querySelector('.dlg-campo');
+    (inp || fundo.querySelector('[data-r="1"]')).focus();
+    const fim = r => {
+      fundo.remove();
+      document.removeEventListener('keydown', tecla, true);
+      resolve(campo !== null ? (r ? inp.value : null) : r);
+    };
+    const tecla = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); fim(false); }
+      if (e.key === 'Enter' && !(area && e.target === inp && !e.ctrlKey)) { e.stopPropagation(); e.preventDefault(); fim(true); }
+    };
+    document.addEventListener('keydown', tecla, true);
+    fundo.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('[data-r]');
+      if (b) fim(b.dataset.r === '1');
+      else if (e.target === fundo && cancelar) fim(false);
+    });
+  });
+}
+const confirmar = (titulo, texto, ok = 'Confirmar', perigo = false) => dialogo({ titulo, texto, ok, perigo });
+const avisar = (texto, titulo = 'Não deu certo') => dialogo({ titulo, texto, ok: 'OK', cancelar: null });
+const perguntar = (titulo, texto, inicial = '') => dialogo({ titulo, texto, ok: 'Salvar', campo: inicial });
+
+// ------------------------------------------------------------ formato do título
+function escolherFormato(t) {
+  return new Promise(resolve => {
+    const ops = [['por capítulos', 'uma pasta por capítulo (ex.: um site de capítulos)'], ['volume completo', 'cada pasta ou .cbz é um volume inteiro'],
+                 ['misto', 'tem os dois jeitos'], ['', `automático (hoje detecta: ${t.formato_auto || '?'})`]];
+    const fundo = document.createElement('div');
+    fundo.className = 'dlg-fundo';
+    fundo.innerHTML = `<div class="dlg"><h3>Formato de "${esc(t.titulo)}"</h3>
+      <div class="dlg-texto">Como os arquivos deste título vieram.</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">${ops.map(([v, d]) => `<button class="leve" data-fmt="${esc(v)}" style="text-align:left${(t.formato_corrigido ? t.formato === v : v === '') ? ';border-color:var(--accent)' : ''}"><b>${esc(v || 'Automático')}</b><br><span class="num">${esc(d)}</span></button>`).join('')}</div>
+      <div class="dlg-botoes"><button class="leve" data-fmt-cancelar>Cancelar</button></div></div>`;
+    document.body.appendChild(fundo);
+    const fim = () => { fundo.remove(); resolve(); };
+    fundo.addEventListener('click', async e => {
+      e.stopPropagation();
+      const b = e.target.closest('[data-fmt]');
+      if (b) { fim(); const r = await post('formato', { titulo: t.titulo, raiz: t.raiz, formato: b.dataset.fmt }); if (!r.ok) avisar(r.erro); return carregar(); }
+      if (e.target.closest('[data-fmt-cancelar]') || e.target === fundo) fim();
+    });
+  });
+}
+
+// ------------------------------------------------------------ lista colada de volumes
+// Aceita, uma por linha: "vol 1 -- 1 - 9", "Vol. 1: 1-9", "Volume 1 = caps 1 a 9", "V1 1–9", "v01 c001-c009"...
+function lerListaVolumes(texto) {
+  // Aceita "vol 1 -- 1 - 9", "Vol. 1: 1-9", "Volume 1 = caps 1 a 9" e também
+  // capítulos separados por vírgula: "Volume 1 - 0, 1, 2, 3". O volume vai do menor
+  // ao maior capítulo citado na linha.
+  const faixas = {}, ruins = [];
+  for (const linha of texto.split(/\r?\n/)) {
+    if (!/\d/.test(linha)) continue;   // linha vazia ou cabeçalho ("Volume - Capítulos")
+    const m = linha.match(/^\s*(?:vol(?:ume)?\.?|v)\s*0*(\d+)(?!\d)(.*)$/i);
+    const nums = m && (m[2].match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    if (!m || !nums.length) { ruins.push(linha.trim()); continue; }
+    faixas[+m[1]] = [Math.min(...nums), Math.max(...nums)];
+  }
+  return { faixas, ruins };
+}
+async function colarLista(t) {
+  const texto = await dialogo({
+    titulo: 'Colar lista de volumes', ok: 'Abrir no editor', campo: '', area: true,
+    dica: 'vol 1 -- 1 - 9\nvol 2 -- 10 - 18\nvol 3 -- 19 - 27',
+    texto: `"${t.titulo}"\n\nCole a lista do jeito que você tem, um volume por linha (ex.: "vol 1 -- 1 - 9", "Vol. 1: 1-9", "Volume 1 = caps 1 a 9"). Ela abre no editor para você conferir as páginas antes de salvar.`,
+  });
+  if (texto == null || !texto.trim()) return;
+  const { faixas, ruins } = lerListaVolumes(texto);
+  const n = Object.keys(faixas).length;
+  if (!n) return avisar('Não entendi nenhuma linha. Use um volume por linha, por exemplo: vol 1 -- 1 - 9', 'Lista não reconhecida');
+  if (ruins.length && !await confirmar(`Entendi ${n} volume(s)`, `Estas linhas ficaram de fora:\n${ruins.slice(0, 8).join('\n')}${ruins.length > 8 ? '\n…' : ''}\n\nAbrir o que foi entendido no editor?`, 'Abrir no editor')) return;
+  abrirEditor(t, faixas, null, true);
+}
+
+// ------------------------------------------------------------ capa ampliada
+let lb = null;  // {itens: [{url, leg}], i}
+function abrirCapa(t, qual) {
+  const itens = [];
+  if (t.capa) itens.push({ url: t.capa, leg: `${t.titulo} — capa da série` });
+  t.volumes.forEach(v => v.capa && itens.push({ url: v.capa, leg: `${t.titulo} — Volume ${pad(v.volume)}`, v: String(v.volume) }));
+  if (!itens.length) return;
+  const i = qual === 'titulo' ? 0 : Math.max(0, itens.findIndex(x => x.v === String(qual)));
+  lb = { itens, i };
+  renderCapa();
+}
+function renderCapa() {
+  let el = $('lightbox');
+  if (!lb) { el && el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'lightbox'; el.className = 'lightbox'; document.body.appendChild(el); }
+  const x = lb.itens[lb.i];
+  el.innerHTML = `<button class="seta" data-lb="-1" ${lb.i ? '' : 'disabled'} title="Anterior (←)">‹</button>
+    <img src="${esc(x.url.replace(/\.512\.jpg$/, '.jpg'))}" alt="">
+    <button class="seta" data-lb="1" ${lb.i < lb.itens.length - 1 ? '' : 'disabled'} title="Próxima (→)">›</button>
+    <div class="leg">${esc(x.leg)} · ${lb.i + 1} de ${lb.itens.length}</div>
+    <button class="fecha" data-lb="fechar" title="Fechar (Esc)">✕</button>`;
+}
+
+// ------------------------------------------------------------ editor manual (arrastar)
+function abrirEditor(t, faixas, origem, deLista) {
+  const vols = {}, pool = [];
+  if (faixas) {
+    // mesma regra do painel: o capítulo vai para o volume cujo início é o maior <= número dele
+    const fx = Object.entries(faixas).map(([v, [a, b]]) => [+v, +a, +b]).sort((x, y) => x[1] - y[1]);
+    t.todos_capitulos.forEach(c => {
+      let alvo = null;
+      for (let i = 0; i < fx.length; i++) {
+        const prox = i + 1 < fx.length ? fx[i + 1][1] : Math.floor(fx[i][2]) + 1;
+        if (c.n != null && c.n >= fx[i][1] && c.n < prox) { alvo = fx[i][0]; break; }
+      }
+      alvo != null ? (vols[alvo] = vols[alvo] || []).push(c.nome) : pool.push(c.nome);
+    });
+  } else {
+    t.todos_capitulos.forEach(c => (c.volume != null ? (vols[c.volume] = vols[c.volume] || []).push(c.nome) : pool.push(c.nome)));
+  }
+  const marcados = new Set(t.volumes.filter(v => v.marcado_incompleto).map(v => v.volume));
+  const lista = Object.keys(vols).map(Number).sort((a, b) => a - b).map(v => ({ v, caps: vols[v], inc: marcados.has(v) }));
+  if (!lista.length) lista.push({ v: 1, caps: [] });
+  editor = { titulo: t.titulo, uid: t.uid, vols: lista, pool, sel: new Set(), ultimoClique: null, aviso: '', origem: origem || null, deLista: !!deLista };
+  render();
+}
+
+function capsDe(t) { const m = {}; t.todos_capitulos.forEach((c, i) => m[c.nome] = { ...c, i }); return m; }
+
+function blocoEditor(t) {
+  const caps = capsDe(t);
+  const ordena = l => l.sort((a, b) => caps[a].i - caps[b].i);
+  const chip = n => `<span class="ec ${editor.sel.has(n) ? 'sel' : ''}" draggable="true" data-cap="${esc(n)}">${esc(n)} <small>${caps[n].paginas}p</small></span>`;
+  const linhas = editor.vols.map((vol, k) => {
+    ordena(vol.caps);
+    const soma = vol.caps.reduce((s, n) => s + caps[n].paginas, 0);
+    const alvo = t.paginas_publicadas[String(vol.v)];
+    let barra = '';
+    if (alvo) {
+      const r = soma / alvo;
+      const tipo = r > 1 ? 'passou' : (r > 0.95 || r < 0.8) ? 'pouco' : '';
+      barra = `<div class="pbar ${tipo}" title="${Math.round(r * 100)}% das páginas do volume publicado${r > 1 ? ' — passou de 100%: sobra capítulo' : tipo ? ' — conferir (o normal fica entre 80% e 95%)' : ''}"><i style="width:${Math.min(100, r * 100)}%"></i></div>${tipo ? `<span style="color:var(${r > 1 ? '--bad' : '--warn'})">${Math.round(r * 100)}% · ${r > 1 ? 'passou' : 'conferir'}</span>` : ''}`;
+    }
+    const nums = vol.caps.map(n => caps[n].n).filter(x => x != null);
+    return `<div class="ev" data-evol="${k}">
+      <div class="vn">Vol <input type="number" min="0" value="${vol.v}" data-vnum="${k}"><button title="Tirar este volume (os capítulos voltam para 'Sem volume')" data-rem="${k}">✕</button></div>
+      <div class="chips">${vol.caps.map(chip).join('') || '<span class="num">arraste capítulos para cá</span>'}</div>
+      <div class="ev-dir"><div class="soma"><b>${soma}</b>${alvo ? ` / ${alvo}` : ''}${(t.paginas_ajustadas || {})[String(vol.v)] ? `<span title="A fonte das páginas diz ${t.paginas_ajustadas[String(vol.v)]} páginas, muito acima dos volumes vizinhos (provavelmente errado ou edição especial). Usando a média dos vizinhos." style="color:var(--warn);cursor:help">*</span>` : ''} pág${nums.length ? `<br>caps. ${Math.min(...nums)}–${Math.max(...nums)}` : ''}${barra}</div>
+        <label class="ev-inc ${vol.inc ? 'on' : ''}" title="Marque se faltam capítulos neste volume (ex.: o último, que ainda está sendo lançado)"><input type="checkbox" data-vinc="${k}" ${vol.inc ? 'checked' : ''}> faltam capítulos</label></div>
+    </div>`;
+  }).join('');
+  ordena(editor.pool);
+  return `<div class="editor">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><h3 style="margin:0;font-size:16px">Divisão manual — ${esc(t.titulo)}</h3>
+      ${editor.deLista ? '<span class="badge b-prop">da lista que você colou</span>' : editor.origem ? `<span class="badge b-media">partindo da sugestão: ${esc(editor.origem)}</span>` : ''}</div>
+    <div class="meta">Arraste os capítulos para a linha do volume. Clique para selecionar vários e Shift+clique para um intervalo; arrastar leva todos os selecionados.
+      A soma de páginas aparece ao lado${Object.keys(t.paginas_publicadas).length ? ', comparada com as páginas do volume (barra vermelha = passou)' : ''}. Nada muda nas pastas.</div>
+    <div class="acoes" style="margin-bottom:4px; position:sticky; top:0; background:var(--card); padding:6px 0; z-index:2">
+      <button class="peq" data-ed="salvar">Salvar divisão</button>
+      <button class="sec peq" data-ed="novo">+ Volume</button>
+      <button class="sec peq" data-ed="limpar-sel" ${editor.sel.size ? '' : 'disabled'}>Limpar seleção (${editor.sel.size})</button>
+      <button class="sec peq" data-ed="cancelar">Cancelar</button>
+    </div>
+    ${linhas}
+    <div class="ev pool" data-evol="pool">
+      <div class="vn">Sem volume</div>
+      <div class="chips">${editor.pool.map(chip).join('') || '<span class="num">todos os capítulos estão em algum volume</span>'}</div>
+      <div class="soma">${editor.pool.length} capítulos</div>
+    </div>
+    ${editor.aviso ? `<div class="aviso-ed">${esc(editor.aviso)}</div>` : ''}
+  </div>`;
+}
+
+function moverPara(destino, nomes) {
+  editor.vols.forEach(v => v.caps = v.caps.filter(n => !nomes.includes(n)));
+  editor.pool = editor.pool.filter(n => !nomes.includes(n));
+  (destino === 'pool' ? editor.pool : editor.vols[+destino].caps).push(...nomes);
+  editor.sel.clear();
+  editor.aviso = '';
+  renderLado();
+}
+
+async function salvarEditor(t) {
+  const caps = capsDe(t);
+  const volumes = {}, faixas = [];
+  const numsVistos = new Set();
+  for (const vol of editor.vols) {
+    if (!vol.caps.length) continue;
+    if (numsVistos.has(vol.v)) { editor.aviso = `O número de volume ${vol.v} aparece duas vezes.`; return renderLado(); }
+    numsVistos.add(vol.v);
+    const ns = vol.caps.map(n => caps[n].n).filter(x => x != null);
+    if (ns.length !== vol.caps.length) { editor.aviso = `O volume ${vol.v} tem capítulo sem número no nome; deixe-o em "Sem volume".`; return renderLado(); }
+    const a = Math.min(...ns), b = Math.max(...ns);
+    volumes[vol.v] = [a, b];
+    faixas.push([vol.v, a, b]);
+  }
+  if (!faixas.length) { editor.aviso = 'Nenhum volume tem capítulos.'; return renderLado(); }
+  faixas.sort((x, y) => x[0] - y[0]);
+  for (let i = 1; i < faixas.length; i++) {
+    if (faixas[i][1] <= faixas[i - 1][2]) {
+      editor.aviso = `Os volumes ${faixas[i - 1][0]} (caps. ${faixas[i - 1][1]}–${faixas[i - 1][2]}) e ${faixas[i][0]} (caps. ${faixas[i][1]}–${faixas[i][2]}) se misturam. Cada volume precisa ser um trecho seguido de capítulos, em ordem.`;
+      return renderLado();
+    }
+  }
+  const ignorar = editor.pool.filter(n => caps[n].n != null && faixas.some(([, a, b]) => caps[n].n >= a && caps[n].n <= b));
+  const msg = `"${t.titulo}" com ${faixas.length} volumes.` +
+    (ignorar.length ? `\n\n${ignorar.length} capítulo(s) deixado(s) em "Sem volume" no meio de um volume serão ignorados: ${ignorar.slice(0, 8).join(', ')}${ignorar.length > 8 ? '…' : ''}` : '') +
+    '\n\nSó o mapa muda; nenhuma pasta é movida. Dá para desfazer depois.';
+  if (!await confirmar('Salvar a divisão manual?', msg, 'Salvar')) return;
+  const incompletos = editor.vols.filter(v => v.inc && v.caps.length).map(v => v.v);
+  const r = await post('manual', { titulo: t.titulo, raiz: t.raiz, volumes, ignorar, incompletos, de_lista: editor.deLista });
+  if (!r.ok) { editor.aviso = 'Não deu certo: ' + r.erro; return renderLado(); }
+  editor = null;
+  await carregar();
+}
+
+// ------------------------------------------------------------ aba Revisar
+function itensRevisar() {
+  // cada item: [ícone, título, texto, detalhe, chave]; a chave identifica o tipo de aviso no título
+  const itens = [];
+  const add = (ic, t, tit, det, chave) => itens.push([ic, t, tit, det, chave]);
+  for (const t of dados.titulos) {
+    if (t.sugestao && t.sugestao.volumes_novos) add('🆕', t, `Volume novo: vol. ${t.sugestao.volumes_novos.join(', ')}`, 'achado na busca de volumes novos; confira e use "Usar esta" no título', 'volume-novo');
+    else if (t.sugestao) add('💡', t, 'Sugestão de divisão para revisar', t.sugestao.fontes.filter(f => Object.keys(f.volumes).length).map(f => f.fonte).join(', ') || 'nenhuma fonte achou volumes', 'sugestao');
+    if (t.duplicados.length) add('⚠️', t, `${t.duplicados.length} possível(is) duplicado(s)`, t.duplicados.map(d => d.inteiro).join(', '), 'duplicados');
+    if (t.em_outra_pasta) add('📁', t, 'Título em mais de uma pasta', t.pasta_raiz, 'outra-pasta');
+    for (const v of t.volumes) if (v.parece_incompleto && !v.marcado_incompleto)
+      add('🟧', t, `Vol ${pad(v.volume)} parece incompleto`, `só ${Math.round(v.parece_incompleto * 100)}% das páginas da média dos volumes anteriores; marque "Faltam capítulos" no editor se for o caso`, 'parece-incompleto-' + v.volume);
+    if ((t.incompletos || []).length) {
+      const v = t.incompletos.filter(x => x.nivel === 'vazio').length;
+      add(v ? '🟥' : '🟧', t, `${t.incompletos.length} capítulo(s) incompleto(s)`, (v ? `${v} quase vazio(s) · ` : '') + t.incompletos.map(x => x.nome).slice(0, 8).join(', ') + (t.incompletos.length > 8 ? '…' : ''), 'capitulos-incompletos');
+    }
+    if (!t.volumes_mapeados && t.total_capitulos) add('🔴', t, 'Sem divisão por volume', `${t.total_capitulos} capítulos`, 'sem-divisao');
+    if (t.ultimo_volume != null && !t.ultimo_volume_completo) add('🟠', t, `Vol ${pad(t.ultimo_volume)} incompleto`, 'faltam capítulos do último volume que você tem', 'ultimo-incompleto');
+    for (const [k, nome] of [['busca', 'divisão'], ['busca_info', 'lançamentos'], ['busca_capas', 'capas']])
+      if ((t[k] || '').startsWith('erro')) add('❌', t, `Erro na busca de ${nome}`, t[k], 'erro-' + k);
+  }
+  return itens;
+}
+// "Estou ciente": item escondido enquanto o prazo não acaba e o problema não muda
+const estadoItem = it => it[2] + ' | ' + it[3];
+function marcaCiente(it) { return ((dados.ciente || {})[it[1].uid] || {})[it[4]]; }
+function escondido(it) {
+  const m = marcaCiente(it);
+  if (!m) return false;
+  if (m.estado !== estadoItem(it)) return false;          // o problema mudou: volta a aparecer
+  return !m.ate || m.ate > (dados.hoje || '');           // sem prazo (até mudar) ou ainda dentro do prazo
+}
+let verAdiados = false;
+function renderRevisar() {
+  const todos = itensRevisar();
+  const visiveis = todos.filter(it => !escondido(it));
+  const adiados = todos.filter(escondido);
+  const c = $('cont-rev');
+  c.hidden = !visiveis.length; c.textContent = visiveis.length;
+  const linha = (it, adiado) => {
+    const [ic, t, tit, det, chave] = it;
+    const m = marcaCiente(it);
+    return `<div class="rev-item" ${adiado ? 'style="opacity:.6"' : ''}>
+        <div class="mini">${imgCapa(t.capa)}</div>
+        <div><b>${ic} ${esc(tit)}</b> — ${esc(t.titulo)}<div class="num">${esc(det)}</div>
+          ${adiado ? `<div class="num">ciente desde ${esc((m.em || '').split('-').reverse().join('/'))} · ${m.ate ? 'volta em ' + esc(m.ate.split('-').reverse().join('/')) : 'volta se algo mudar'}</div>` : ''}</div>
+        <div class="acoes">
+          ${adiado ? `<button class="sec peq" data-ciente-volta="${esc(chave)}" data-uid="${esc(t.uid)}">Mostrar de novo</button>`
+                   : `<button class="leve peq" data-ciente="${esc(chave)}" data-uid="${esc(t.uid)}" title="Esconde este aviso daqui por um tempo; a função continua (tags e selos)">Estou ciente</button>`}
+          <button class="sec peq" data-abrir-titulo="${esc(t.uid)}">Abrir</button>
+        </div>
+      </div>`;
+  };
+  const bg = dados.busca_geral || {};
+  const fmt = d => (d || '').split(' ')[0].split('-').reverse().join('/');
+  const barraNovos = `<div class="painel" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button class="sec peq" id="procurar-todos" ${bg.rodando ? 'disabled' : ''}>🔎 Procurar volumes novos em todos</button>
+      <span class="num">${bg.rodando
+        ? `buscando ${bg.feitos + 1 > bg.total ? bg.total : bg.feitos + 1} de ${bg.total}… (um por vez, com pausa entre os sites)${bg.motivo && bg.motivo.startsWith('auto') ? ' · busca automática' : ''}`
+        : (bg.inicio ? `última busca: ${fmt(bg.inicio)} · ${bg.total} títulos em andamento · ${bg.com_novos.length ? `volume novo em ${bg.com_novos.length}: ${bg.com_novos.join(', ')}` : 'nenhum volume novo'}`
+                     : (bg.ultima ? `última busca: ${fmt(bg.ultima)}` : 'ainda não procurou'))}
+        ${bg.intervalo ? ` · procura sozinho a cada ${bg.intervalo} dias` : ''}</span>
+    </div>`;
+  $('aba-revisar').innerHTML = barraNovos + `<div class="painel">
+    <h3>Para revisar</h3>
+    <div class="meta">Tudo o que precisa da sua atenção, num lugar só. "Abrir" leva ao título na Biblioteca; "Estou ciente" esconde o aviso daqui por um tempo (as tags e selos continuam).</div>
+    ${visiveis.length ? visiveis.map(it => linha(it, false)).join('') : '<div class="vazio">Nada para revisar agora. 🎉</div>'}
+    ${adiados.length ? `<div class="num" style="margin-top:10px">${adiados.length} aviso(s) adiado(s) · <a href="#" data-ver-adiados>${verAdiados ? 'esconder' : 'mostrar'}</a></div>
+      ${verAdiados ? adiados.map(it => linha(it, true)).join('') : ''}` : ''}
+  </div>`;
+}
+async function ficarCiente(uid, chave) {
+  const t = achar(uid);
+  const it = itensRevisar().find(x => x[1].uid === uid && x[4] === chave);
+  if (!it) return;
+  const escolha = await new Promise(resolve => {
+    const fundo = document.createElement('div');
+    fundo.className = 'dlg-fundo';
+    fundo.innerHTML = `<div class="dlg"><h3>Estou ciente</h3>
+      <div class="dlg-texto">${esc(it[0] + ' ' + it[2])} — ${esc(t.titulo)}<br><br>Esconder este aviso da aba Revisar por quanto tempo? As tags e selos continuam no título.</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
+        ${[[3, '3 dias'], [7, '7 dias'], [30, '30 dias'], [0, 'Até mudar alguma coisa']].map(([d, n]) => `<button class="leve" data-dias="${d}" style="text-align:left">${n}</button>`).join('')}
+      </div>
+      <div class="dlg-botoes"><button class="leve" data-dias-cancelar>Cancelar</button></div></div>`;
+    document.body.appendChild(fundo);
+    fundo.addEventListener('click', e => {
+      e.stopPropagation();
+      const b = e.target.closest('[data-dias]');
+      if (b) { fundo.remove(); resolve(+b.dataset.dias); }
+      else if (e.target.closest('[data-dias-cancelar]') || e.target === fundo) { fundo.remove(); resolve(null); }
+    });
+  });
+  if (escolha == null) return;
+  const r = await post('ciente', { uid, chave, dias: escolha, estado: estadoItem(it) });
+  if (!r.ok) avisar(r.erro);
+  await carregar();
+}
+
+// ------------------------------------------------------------ aba Configurações
+let lixeira = null;          // lixeira da biblioteca (Configuracoes); null = ler de novo
+async function lerLixeira() {
+  try {
+    const r = await fetch('/api/biblioteca/excluidos');
+    if (!r.ok) throw new Error('o painel respondeu ' + r.status);
+    lixeira = (await r.json()).excluidos || [];
+  } catch (e) { lixeira = []; avisar('Não consegui ler a lixeira da biblioteca: ' + e.message); }
+  if (aba === 'config') renderConfig();
+}
+
+// ------------------------------------------------------------ fontes da internet (item 4b)
+// nomes das fontes ligadas que fazem algo ('divisao', 'capas', 'paginas', 'link_serie')
+function nomesFontes(cap) {
+  const fs = ((dados && dados.fontes) || []).filter(f => f.ligada && (f.capacidades || []).includes(cap));
+  const nomes = fs.filter(f => !f.extensao).map(f => f.nome);
+  if (fs.some(f => f.extensao)) nomes.push('outras fontes');      // o nome de uma extensao nao aparece aqui
+  return nomes.join(', ');
+}
+function blocoFontes() {
+  if (!dados || !dados.fontes) return '';
+  return `<div class="painel"><h3>Fontes da internet</h3>
+    <div class="meta">De onde o app busca divisão, capas e informações das séries. Desligada, a fonte não é consultada; o que já foi guardado continua.</div>
+    <div style="margin-top:8px">${dados.fontes.map(f => `<label class="pl" style="display:flex;gap:10px;align-items:flex-start;padding:4px 0">
+      <input type="checkbox" data-fonte="${esc(f.id)}" ${f.ligada ? 'checked' : ''} style="margin-top:3px">
+      <span><b>${esc(f.nome)}</b>${f.extensao ? ' <span class="badge b-sem">extensão</span>' : ''} <span class="num">— ${esc(f.descricao || '')}</span>
+        ${f.termos ? `<div class="num">Termos: ${esc(f.termos)}</div>` : ''}</span></label>`).join('')}</div>
+    <div class="rot" style="margin-top:10px"><b>Pasta de extensões</b> <span class="num">fontes extras, arquivos .py (ver docs/EXTENSOES.md)</span></div>
+    <div class="pl" style="margin-top:4px">${dados.pasta_extensoes ? `<code style="flex:1">${esc(dados.pasta_extensoes)}</code>
+        <button class="leve peq" id="ext-tirar">não usar</button>` : '<span class="num" style="flex:1">nenhuma</span>'}
+      <button class="leve peq" id="ext-escolher">Escolher pasta…</button></div>
+    ${(dados.erros_extensoes || []).length ? `<div class="num" style="color:var(--warn)">⚠ ${dados.erros_extensoes.map(esc).join('<br>⚠ ')}</div>` : ''}
+  </div>`;
+}
+
+function renderConfig(manterCampo) {
+  if (lixeira === null && dados && dados.usar_biblioteca && !lerLixeira.lendo) {
+    lerLixeira.lendo = true; lerLixeira().finally(() => { lerLixeira.lendo = false; });
+  }
+  const campo = manterCampo === true && $('nova-pasta') ? $('nova-pasta').value : '';
+  const temaPref = localStorage.getItem('tema') || 'sistema';
+  const larg = document.documentElement.dataset.largura;
+  const auto = localStorage.getItem('auto') === '1';
+  const semCapa = dados ? dados.titulos.filter(t => !t.capa).length : 0;
+  $('aba-config').innerHTML = `
+    <div class="painel"><h3>Aparência</h3><div class="cfg" style="margin-top:10px">
+      <div class="rot">Tema</div><div class="seg">${[['claro', '☀️ Claro'], ['escuro', '🌙 Escuro'], ['sistema', 'Igual ao Windows']].map(([v, n]) => `<button data-cfg-tema="${v}" class="${temaPref === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="rot">Largura</div><div class="seg">${[['total', 'Janela toda'], ['centro', 'Centralizado']].map(([v, n]) => `<button data-cfg-largura="${v}" class="${larg === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="rot">Visualização da biblioteca</div><div class="seg">${[['grade', '▦ Grade'], ['lista', '☰ Lista']].map(([v, n]) => `<button data-cfg-vista="${v}" class="${vista === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+    </div></div>
+    <div class="painel"><h3>Atualização</h3><div class="cfg" style="margin-top:10px">
+      ${dados && dados.usar_biblioteca ? '' : `<div class="rot">Ler as pastas agora</div><div><button class="sec peq" id="cfg-atualizar">⟳ Atualizar</button> <span class="num">${dados && dados.hora ? 'última leitura às ' + dados.hora : ''}</span></div>`}
+      <div class="rot">Procurar volumes novos</div><div><label>sozinho: <select id="cfg-intervalo">${[[7, 'a cada 7 dias'], [15, 'a cada 15 dias'], [30, 'a cada 30 dias'], [0, 'nunca']].map(([v, n]) => `<option value="${v}" ${((dados && dados.busca_geral && dados.busca_geral.intervalo) ?? 30) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <button class="sec peq" id="procurar-todos" style="margin-left:8px" ${dados && dados.busca_geral && dados.busca_geral.rodando ? 'disabled' : ''}>Procurar agora</button></div>
+      ${dados && dados.usar_biblioteca ? '' : `<div class="rot">Ler as pastas sozinho</div><label><input type="checkbox" id="cfg-auto" ${auto ? 'checked' : ''}> a cada 30 segundos</label>`}
+      <div class="rot">Capas</div><div><button class="sec peq" id="cfg-capas" ${semCapa ? '' : 'disabled'}>Buscar capas que faltam (${semCapa})</button>
+        <div class="num" style="margin-top:4px">As capas vêm de: ${esc(nomesFontes('capas') || 'nenhuma fonte de capas ligada')} (a americana antes da japonesa) e ficam na pasta <code>capas</code> do projeto.</div></div>
+    </div></div>
+    ${blocoFontes()}
+    <div class="painel"><h3>${dados && dados.usar_biblioteca ? 'Origens da importação' : 'Pastas de mangás'}</h3>
+      <div class="meta">${dados && dados.usar_biblioteca ? 'De onde a importação traz os mangás. O que estiver aqui aparece na aba Importar, esperando.' : 'O painel lê todas estas pastas. Um título que aparecer em mais de uma fica duas vezes na biblioteca, com a tag "duplicado em outra pasta".'}</div>
+      <div class="pastas-l">${(dados ? (dados.origens || dados.pastas) : []).map(p => `<div class="pl"><code style="flex:1">${esc(p)}</code>
+          ${dados.usar_biblioteca ? '' : `<span class="num">${dados.titulos.filter(t => t.pasta_raiz === p).length} títulos</span>`}
+          ${(dados.origens || dados.pastas).length > 1 ? `<button class="leve peq" data-tirar-pasta="${esc(p)}">remover</button>` : ''}</div>`).join('')}
+        <div class="pl"><input type="text" id="nova-pasta" value="${esc(campo)}" placeholder="Caminho da pasta, ex.: D:\\Mangas\\Origem">
+          <button class="leve peq" id="escolher-pasta">Escolher…</button><button class="peq" id="add-pasta">Adicionar</button></div>
+      </div>
+    </div>
+    <div class="painel"><h3>Leitor</h3>${painelLeitor()}</div>
+    <div class="painel"><h3>Biblioteca</h3>
+      <div class="meta">Onde ficam os mangás organizados (Título / Título - Volume XX / Chapter 001 / 000.jpg). A importação, quando existir, vai <b>mover</b> os arquivos para cá.</div>
+      <div class="pastas-l">
+        <div class="pl"><code style="flex:1">${esc(dados ? dados.biblioteca : '')}</code>
+          <span class="num">${dados && dados.biblioteca_existe ? 'pasta criada' : 'pasta ainda não existe'}</span></div>
+        <div class="pl"><input type="text" id="nova-bib" placeholder="Outro lugar para a biblioteca, ex.: D:\\Mangas\\Biblioteca">
+          <button class="leve peq" id="escolher-bib">Escolher…</button><button class="peq" id="trocar-bib">Trocar</button></div>
+      </div>
+      <div class="num" style="margin-top:6px">Trocar o lugar só muda o endereço; nada é movido.</div>
+      ${dados && dados.usar_biblioteca ? `<div class="meta" style="margin-top:12px">Pasta dos .cbz gerados (uma subpasta por título):</div>
+      <div class="pastas-l">
+        <div class="pl"><code style="flex:1">${esc(dados.pasta_cbz || '')}</code></div>
+        <div class="pl"><input type="text" id="nova-pasta-cbz" placeholder="Outro lugar para os .cbz, ex.: D:\\Mangas\\CBZ">
+          <button class="peq" id="trocar-pasta-cbz">Trocar</button></div>
+      </div>` : ''}
+    </div>
+    <div class="painel"><h3>Importação</h3><div class="cfg" style="margin-top:10px">
+      <div class="rot">A aba Biblioteca mostra</div><div style="display:flex;flex-direction:column;gap:4px">
+        <label><input type="radio" name="cfg-modo" data-cfg-modo="biblioteca" ${dados && dados.usar_biblioteca ? 'checked' : ''}> a biblioteca organizada <span class="num">(só muda pela importação)</span></label>
+        <label><input type="radio" name="cfg-modo" data-cfg-modo="origens" ${dados && !dados.usar_biblioteca ? 'checked' : ''}> as pastas de origem <span class="num">(como antes da importação)</span></label></div>
+      <div class="rot">Qualidade do JPEG</div><div><select id="cfg-qualidade">${[95, 90, 85, 80, 75].map(q => `<option value="${q}" ${dados && dados.importacao && dados.importacao.qualidade_jpeg === q ? 'selected' : ''}>${q}${q === 85 ? ' (padrão)' : ''}</option>`).join('')}</select>
+        <span class="num">no máximo ${dados && dados.importacao ? dados.importacao.altura_max : 1920} px de altura · fica o menor entre JPEG, PNG e o original · cor original</span></div>
+    </div></div>
+    ${dados && dados.usar_biblioteca ? `<div class="painel"><h3>Lixeira da biblioteca</h3>
+      <div class="meta">Títulos que você excluiu. Ficam em ${esc(dados.biblioteca)}\\.excluidos até você restaurar ou apagar de vez.</div>
+      ${lixeira === null ? '<div class="num" style="margin-top:6px">Lendo…</div>'
+        : !lixeira.length ? '<div class="num" style="margin-top:6px">Vazia.</div>'
+        : lixeira.map(x => `<div class="pl" style="display:flex;gap:10px;align-items:center;padding:4px 0">
+          <span style="flex:1"><b>${esc(x.titulo)}</b> <span class="num">· excluído em ${esc(x.quando)} · ${pl(x.capitulos, 'capítulo', 'capítulos')} · ${tamanho(x.bytes)}</span></span>
+          <button class="sec peq" data-lix-restaurar="${esc(x.pasta)}">Restaurar</button>
+          <button class="leve peq" data-lix-apagar="${esc(x.pasta)}" data-lix-titulo="${esc(x.titulo)}">Apagar de vez</button></div>`).join('')}
+    </div>` : ''}
+    <div class="painel"><h3>Alertas ignorados</h3>
+      <div class="meta">Duplicados que você marcou como "Não é duplicado" e capítulos marcados como "Não está incompleto".</div>
+      ${dados && dados.titulos.some(t => t.incompletos_ignorados) ? '<div class="num" style="margin:6px 0 2px">Capítulos incompletos</div>' + dados.titulos.filter(t => t.incompletos_ignorados).map(t => `<div class="pl" style="display:flex;gap:10px;align-items:center;padding:4px 0">
+          <span style="flex:1">${esc(t.titulo)}</span><span class="num">${t.incompletos_ignorados} alerta(s)</span>
+          <button class="sec peq" data-inc-voltar="${esc(t.uid)}">avisar de novo</button></div>`).join('') + '<div class="num" style="margin:8px 0 2px">Duplicados</div>' : ''}
+      ${dados && dados.titulos.some(t => t.duplicados_ignorados) ? dados.titulos.filter(t => t.duplicados_ignorados).map(t => `<div class="pl" style="display:flex;gap:10px;align-items:center;padding:4px 0">
+          <span style="flex:1">${esc(t.titulo)}</span><span class="num">${t.duplicados_ignorados} alerta(s)</span>
+          <button class="sec peq" data-dup-voltar="${esc(t.uid)}">avisar de novo</button></div>`).join('') : '<div class="num">Nenhum.</div>'}
+    </div>`;
+}
+
+// ------------------------------------------------------------ aba Importar
+// imp: o que está esperando nas origens, a prévia aberta e o andamento da importação
+const imp = { esperando: null, lendo: false, marcados: new Set(), previa: null, decisoes: {}, estado: null, ultima: null, timer: null, avisou: false,
+  classes: {}, itensAbertos: new Set() };
+const tamanho = b => b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1).replace('.', ',') + ' GB' : b >= 1024 ** 2 ? Math.round(b / 1024 ** 2) + ' MB' : Math.round(b / 1024) + ' KB';
+const faixa = (a, b) => a == null ? '' : (a === b ? `cap. ${a}` : `caps. ${a}–${b}`);
+
+async function lerOrigens() {
+  imp.lendo = true; renderImportar();
+  try {
+    const r = await (await fetch('/api/importar/origens')).json();
+    if (r.erro) throw new Error(r.erro);
+    imp.esperando = r.esperando; imp.estado = r.estado; imp.ultima = r.ultima; imp.titulos = r.titulos_biblioteca || [];
+    const nomes = new Set(r.esperando.filter(e => e.importavel).map(e => e.caminho));
+    imp.marcados = new Set([...imp.marcados].filter(c => nomes.has(c)));
+  } catch (e) { avisar('Não consegui ler as origens: ' + e.message); }
+  imp.lendo = false;
+  if (imp.estado && imp.estado.rodando) vigiarImportacao();
+  renderImportar();
+}
+
+function vigiarImportacao() {
+  if (imp.timer) return;
+  imp.timer = setInterval(async () => {
+    const r = await (await fetch('/api/importar/estado')).json();
+    imp.estado = r.estado; imp.ultima = r.ultima;
+    if (!r.estado.rodando) {
+      clearInterval(imp.timer); imp.timer = null; imp.previa = null; imp.decisoes = {}; imp.classes = {}; imp.marcados.clear();
+      await carregar(); await lerOrigens();
+    } else renderImportar();
+  }, 1500);
+}
+
+// itens: caminhos (das origens) ou {caminho, so} (escolhidos no Explorer: so esses arquivos/pastas)
+async function abrirPrevia(caminhos) {
+  imp.previa = { carregando: true, series: [], k: 0, n: caminhos.length, prog: null }; imp.classes = {}; renderImportar();
+  // a previa pode levar minutos (sumario pelo OCR): a barra pergunta o andamento ao servidor
+  const vigia = setInterval(async () => {
+    if (!imp.previa || !imp.previa.carregando) return;
+    try { imp.previa.prog = await (await fetch('/api/importar/previa_estado')).json(); renderImportar(); } catch (e) { }
+  }, 1000);
+  const series = [];
+  for (const [k, item] of caminhos.entries()) {
+    const c = typeof item === 'string' ? item : item.caminho, so = typeof item === 'string' ? null : item.so;
+    imp.previa.k = k + 1; imp.previa.nome = c.split(/[\\/]/).pop(); imp.previa.prog = null; renderImportar();
+    const r = await post('importar/previa', { caminho: c, so });
+    if (!r.ok) { avisar(r.erro); continue; }
+    series.push(r);
+    imp.decisoes[r.caminho] = Object.fromEntries(r.conflitos.map(x => [x.origem, x.recomendado]));
+  }
+  clearInterval(vigia);
+  imp.previa = { series };
+  renderImportar();
+}
+
+function andamentoPrevia(p) {
+  const g = p.prog || {};
+  const lendoSumario = g.rodando && g.volumes_total;
+  // barra: series ja vistas + dentro da serie, os volumes cujo sumario esta sendo lido
+  const dentro = lendoSumario ? ((g.volume_atual || 1) - 1 + (g.fracao || 0)) / g.volumes_total : 0;
+  const pct = Math.round(100 * ((p.k || 1) - 1 + dentro) / (p.n || 1));
+  return `<div class="meta"><b>${esc(p.nome || '')}</b>${p.n > 1 ? ` · série ${p.k} de ${p.n}` : ''}</div>
+    <div class="barra-p"><div style="width:${Math.max(2, pct)}%"></div></div>
+    <div class="num">${lendoSumario
+      ? `Lendo o sumário pelo OCR do Windows: volume ${g.volume_atual} de ${g.volumes_total} (${esc(g.volume || '')}) — ${esc(g.etapa || '')}`
+      : 'Lendo os capítulos…'}</div>
+    <div class="num">Volume sem o número do capítulo leva cerca de 1 minuto (só na primeira vez; depois fica guardado).</div>`;
+}
+
+// ------------------------------------------------------------ o que veio
+// cada .cbz / pasta da serie: volume fechado ou capitulos soltos (recomendado lendo os arquivos).
+// As opcoes vem do painel: as da base ou as de uma extensao de marcacao.
+function lerFaixas(texto) {
+  const t = String(texto || '').trim().toLowerCase();
+  if (['todos', 'tudo', '*'].includes(t)) return [[-Infinity, Infinity]];
+  if (['', 'nenhum', 'nada'].includes(t)) return [];
+  const saida = [];
+  for (const parte of t.replace(/\s*[-–]\s*/g, '-').split(/[,;\s]+/).filter(Boolean)) {
+    const m = parte.match(/^(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?$/);
+    if (!m) return null;
+    const a = +m[1], b = m[2] != null ? +m[2] : a;
+    saida.push([Math.min(a, b), Math.max(a, b)]);
+  }
+  return saida;
+}
+
+function blocoClasses(sr) {
+  const us = sr.unidades || [];
+  if (!us.length) return '';
+  const ops = sr.opcoes || [];
+  const numero = u => u.numero == null ? '' : (u.formato === 'volume' ? `vol. ${u.numero}` : `cap. ${u.numero}`);
+  const cam = esc(sr.caminho);
+  const fx = sr.campo_faixa;
+  return `<div class="meta" style="margin-top:8px"><b>O que veio:</b> ${esc(sr.resumo || '')}
+    <div class="num">Recomendado lendo os arquivos: com capa e páginas de volume = volume; o resto = capítulos. Só volume vira divisão (✅).${fx && fx.explicacao ? ' ' + esc(fx.explicacao) : ''}</div>
+    <div class="num" style="margin-top:4px">Todos desta série: ${ops.map((o, i) => `<button class="leve peq" data-imp-cls-todos="${i}" data-imp-serie="${cam}">${esc(o.rotulo)}</button>`).join(' ')}</div>
+    ${fx ? `<div class="num" style="margin-top:4px">${esc(fx.rotulo)} (${us.every(u => u.formato === 'volume') ? 'números dos volumes' : 'números dos capítulos'}):
+      <input data-imp-faixa="${cam}" placeholder="ex.: 1-175, 180 · todos · nenhum" style="width:230px">
+      <button class="leve peq" data-imp-faixa-aplicar="${cam}">Aplicar</button> <span>${esc(fx.fora || '')}</span></div>` : ''}
+    <details data-imp-itens="${cam}" ${imp.itensAbertos.has(sr.caminho) ? 'open' : ''}><summary class="num">Item por item (${us.length})</summary>
+      ${us.map(u => `<div class="num" style="display:flex;gap:8px;align-items:center;padding:2px 0;flex-wrap:wrap">
+        <span style="flex:1;min-width:260px"><span style="font-weight:600;color:var(--text)">${esc(numero(u))}</span> ${esc(u.id)} · ${pl(u.capitulos, 'capítulo', 'capítulos')}${u.detectado !== u.formato ? ` <span class="badge b-org">era ${u.detectado === 'volume' ? 'volume' : 'capítulos'}</span>` : ''}</span>
+        <select data-imp-cls="${esc(u.id)}" data-imp-serie="${cam}">${ops.map((o, i) => `<option value="${i}" ${o.valor === u.opcao ? 'selected' : ''}>${esc(o.rotulo)}</option>`).join('')}</select>
+      </div>`).join('')}
+    </details></div>`;
+}
+
+// muda a classificacao e refaz a previa da serie (o formato muda como os capitulos sao separados)
+async function mudarClasses(cam, muda) {
+  const sr = imp.previa.series.find(x => x.caminho === cam);
+  if (!sr) return;
+  const cls = imp.classes[cam] ||= {};
+  for (const u of sr.unidades || []) {
+    const novo = muda(u);
+    if (novo) cls[u.id] = { ...(cls[u.id] || {}), ...novo };
+  }
+  return refazerPrevia(cam, sr.titulo);
+}
+
+async function refazerPrevia(cam, titulo) {
+  const sr = imp.previa.series.find(x => x.caminho === cam);
+  const nova = await post('importar/previa', { caminho: cam, titulo, classes: imp.classes[cam] || {}, so: sr && sr.so });
+  if (!nova.ok) return avisar(nova.erro);
+  const i = imp.previa.series.findIndex(x => x.caminho === cam);
+  if (i >= 0) imp.previa.series[i] = nova;
+  imp.decisoes[cam] = Object.fromEntries(nova.conflitos.map(x => [x.origem, x.recomendado]));
+  renderImportar();
+}
+
+function blocoDivisao(sr) {
+  const fora = (sr.fora_da_divisao || []).length ? `<div class="meta" style="margin-top:8px">
+    ${pl(sr.fora_da_divisao.length, 'volume marcado assim não mexe', 'volumes marcados assim não mexem')} na divisão: fica só guardado de qual volume cada capítulo veio.</div>` : '';
+  const d = sr.divisao || [];
+  if (!d.length) return fora;
+
+  const muda = d.filter(x => !x.igual);
+  const f = x => x ? `${x[0]}–${x[1]}` : '';
+  return `<div class="meta" style="margin-top:8px"><span class="badge b-alta">Volume importado</span> ${d.length} volume(s) vieram fechados: a divisão deles entra com confiança máxima (✅).
+    ${muda.length ? `<div class="num">Muda na sua divisão: ${muda.map(x => `vol. ${x.volume}: ${x.antes ? f(x.antes) + ' → ' : '(novo) '}${f(x.novo)}`).join(' · ')}</div>` : '<div class="num">Igual à divisão que você já tem.</div>'}</div>${fora}`;
+}
+
+function blocoSumario(sr) {
+  const caps = sr.capitulos.filter(c => c.como);
+  if (!caps.length) return '';
+  const vols = [...new Set(caps.map(c => c.arquivo))];
+  const rot = { 'título': 'pelo título', 'fim do anterior': 'depois do "END" do anterior', 'sumário': 'pelo número do sumário', 'ajustado por você': 'ajustado por você' };
+  return `<details style="margin-top:8px"><summary class="num">${vols.length} volume(s) separados pelo sumário (${caps.length} capítulos) — confira a 1ª página de cada um</summary>
+    ${vols.map(a => `<div style="margin-top:6px"><b class="num">${esc(a.split(/[\\/]/).pop())}</b>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">${caps.filter(c => c.arquivo === a).map(c => `
+        <div class="lado-c ${c.como === 'título' ? '' : 'rec'}" style="width:150px;flex-direction:column">
+          <img src="/api/importar/miniatura?c=${encodeURIComponent(c.caminho)}" alt="" style="width:140px;cursor:zoom-in" data-amp="${esc(c.caminho)}" title="Clique para ver grande">
+          <div class="num"><b>cap. ${esc(String(c.numero))}</b> · pág. ${c.inicio} · ${c.paginas} pág.</div>
+          <div class="num">${esc(rot[c.como] || c.como)}${c.pulou ? ` · pulou ${c.pulou} pág. de transição` : ''}</div>
+          <div><button class="leve peq" data-imp-ajustar="-1" data-arquivo="${esc(c.arquivo)}" data-cap="${c.numero}" data-imp-serie="${esc(sr.caminho)}">◀ 1 pág.</button>
+            <button class="leve peq" data-imp-ajustar="1" data-arquivo="${esc(c.arquivo)}" data-cap="${c.numero}" data-imp-serie="${esc(sr.caminho)}">1 pág. ▶</button></div>
+        </div>`).join('')}</div></div>`).join('')}</details>`;
+}
+
+function blocoConflitos(sr) {
+  if (!sr.conflitos.length) return '';
+  const d = imp.decisoes[sr.caminho] || {};
+  const lado = (x, rotulo, rec) => `<div class="lado-c ${rec ? 'rec' : ''}"><img src="/api/importar/miniatura?c=${encodeURIComponent(x.caminho)}" alt="" style="cursor:zoom-in" data-amp="${esc(x.caminho)}" title="Clique para ver grande">
+      <div><b>${rotulo}</b>${rec ? ' <span class="badge b-org">parece melhor</span>' : ''}${x.classe ? ` <span class="badge ${x.melhor ? 'b-alta' : 'b-sem'}">${esc(x.classe)}</span>` : ''}
+      ${rec && x.motivo ? `<div class="num">${esc(x.motivo)}</div>` : ''}<div class="num">${x.paginas} páginas · ${x.largura}×${x.altura} · ${tamanho(x.bytes)}</div>
+      <div class="num">${esc(x.nome || x.caminho.split(/[\\/]/).slice(-2).join(' / '))}</div></div></div>`;
+  const pelaVersao = sr.conflitos.filter(x => x.novo_melhor).length;
+  return `${pelaVersao ? `<div class="meta" style="margin-top:10px"><span class="badge b-alta">versão melhor</span> <b>${pelaVersao} capítulo(s) da biblioteca vão ser trocados pela versão que veio agora (${esc((sr.conflitos.find(x => x.novo_melhor) || {}).novo_rotulo || '')}).</b>
+      <div class="num">O antigo vai para .substituidos (dá para desfazer). Se quiser manter algum, escolha abaixo.</div></div>` : ''}
+    <div class="meta" style="margin-top:10px"><b>${sr.conflitos.length} capítulo(s) já existem na biblioteca.</b> Escolha o que fica.
+      <span style="margin-left:8px">Aplicar a todos deste título:
+      <button class="leve peq" data-imp-todos="substituir" data-imp-serie="${esc(sr.caminho)}">Substituir</button>
+      <button class="leve peq" data-imp-todos="manter" data-imp-serie="${esc(sr.caminho)}">Manter o da biblioteca</button></span></div>
+    ${sr.conflitos.map(x => `<div class="conf">
+      ${lado({ ...x.atual, classe: x.atual_rotulo, melhor: x.atual_melhor, motivo: x.motivo }, 'Na biblioteca', x.recomendado === 'manter')}
+      ${lado({ ...x.novo, nome: x.origem, classe: x.novo_rotulo, melhor: x.novo_melhor, motivo: x.motivo }, 'Novo (origem)', x.recomendado === 'substituir')}
+      <div class="esc"><b>${esc(x.origem)}</b>
+        <label><input type="radio" name="dec-${esc(sr.caminho)}-${esc(x.origem)}" data-imp-dec="substituir" data-imp-serie="${esc(sr.caminho)}" data-imp-cap="${esc(x.origem)}" ${d[x.origem] === 'substituir' ? 'checked' : ''}> Substituir</label>
+        <label><input type="radio" name="dec-${esc(sr.caminho)}-${esc(x.origem)}" data-imp-dec="manter" data-imp-serie="${esc(sr.caminho)}" data-imp-cap="${esc(x.origem)}" ${d[x.origem] !== 'substituir' ? 'checked' : ''}> Manter o da biblioteca</label>
+      </div></div>`).join('')}`;
+}
+
+function renderImportar() {
+  const alvo = $('aba-importar');
+  if (!alvo || aba !== 'importar') return;
+  const e = imp.estado || {};
+  const partes = [];
+  // andamento
+  if (e.rodando) {
+    const pct = e.cap_total ? Math.round(100 * e.cap_atual / e.cap_total) : 0;
+    partes.push(`<div class="painel"><h3>Importando…</h3>
+      <div class="meta"><b>${esc(e.titulo || '')}</b> — capítulo ${e.cap_atual || 0} de ${e.cap_total || '?'} ${e.capitulo ? '(' + esc(e.capitulo) + ')' : ''} · série ${Math.min((e.feitos || 0) + 1, e.total || 1)} de ${e.total || 1}</div>
+      <div class="barra-p"><div style="width:${pct}%"></div></div>
+      <div class="num">Cada capítulo é tratado numa pasta temporária e conferido. Os originais não são apagados. Pode continuar usando o painel.</div>
+      <div class="acoes" style="margin-top:8px">${e.parando
+        ? '<span class="num"><b>Parando…</b> terminando o capítulo atual.</span>'
+        : '<button class="sec peq" id="imp-parar">Parar importação</button>'}</div></div>`);
+  } else if (imp.ultima) {
+    const u = imp.ultima;
+    const antes = u.series.reduce((a, x) => a + x.antes, 0), depois = u.series.reduce((a, x) => a + x.depois, 0);
+    partes.push(`<div class="painel"><h3>Última importação <span class="num">${esc(u.quando)}</span></h3>
+      ${u.series.map(x => `<div class="pl" style="display:flex;gap:10px;padding:3px 0"><span style="flex:1"><b>${esc(x.titulo)}</b></span>
+        <span class="num">${x.parado ? '<b>parada por você</b> · ' : ''}${x.capitulos} capítulo(s)${x.antes ? ` · ${tamanho(x.antes)} → ${tamanho(x.depois)}` : ''}${x.mantidos ? ` · ${x.mantidos} repetido(s): ficou o da biblioteca` : ''}</span></div>
+        ${x.erros.length ? `<div class="num" style="color:var(--warn)">⚠ ${x.erros.map(esc).join('<br>⚠ ')}</div>` : ''}`).join('')}
+      ${antes ? `<div class="meta" style="margin-top:6px">Espaço: <b>${tamanho(antes)} → ${tamanho(depois)}</b> (economizou ${Math.round(100 - 100 * depois / antes)}%)</div>` : ''}
+      <div class="acoes" style="margin-top:8px"><button class="sec peq" id="imp-desfazer">Desfazer esta importação</button>
+        <span class="num">tira da biblioteca o que entrou e traz de volta o que foi substituído (os originais continuam na origem)</span></div></div>`);
+  }
+  // previa
+  if (imp.previa) {
+    const p = imp.previa;
+    partes.push(`<div class="painel"><h3>Prévia</h3>${p.carregando ? andamentoPrevia(p) : `
+      ${p.series.map(sr => `<div style="margin-top:12px"><b>${esc(sr.titulo)}</b>
+          ${sr.titulo_existe ? '<span class="badge b-org">junta com o título que já está na biblioteca</span>'
+            : sr.junta_com ? `<span class="badge b-org">mesmo título que em: ${esc(sr.junta_com)}</span>` : '<span class="badge b-prop">título novo na biblioteca</span>'}
+          ${sr.nome_origem && sr.nome_origem !== sr.titulo ? `<div class="num">na origem: ${esc(sr.nome_origem)}</div>` : ''}
+          <div class="num" style="margin-top:4px">Entra na biblioteca como:
+            <input list="imp-titulos" data-imp-titulo="${esc(sr.caminho)}" value="${esc(sr.titulo)}" style="min-width:320px">
+            <button class="leve peq" data-imp-trocar="${esc(sr.caminho)}">Trocar</button>
+            ${sr.sugerido && sr.sugerido !== sr.titulo ? `<button class="leve peq" data-imp-trocar="${esc(sr.caminho)}" data-imp-sugerido="${esc(sr.sugerido)}">voltar para "${esc(sr.sugerido)}"</button>` : ''}</div>
+          <div class="num">${sr.capitulos.length} capítulos (${esc(faixa(sr.capitulos[0] && sr.capitulos[0].numero, sr.capitulos.length && sr.capitulos[sr.capitulos.length - 1].numero))}) · ${sr.paginas} páginas · ${tamanho(sr.bytes)} · ${esc(sr.formato || '')}</div>
+          ${/^volumes/.test(sr.formato || '') ? `<div class="num">Os capítulos são separados pelo número em cada página ou pelo sumário (os extras entram no fim do capítulo deles).</div>` : ''}
+          ${(sr.volumes_sem_numero || []).length ? `<div class="num" style="color:var(--warn)">⚠ ${sr.volumes_sem_numero.length} volume(s) ficam na origem: ${sr.volumes_sem_numero.map(v => esc(v) + (sr.motivos && sr.motivos[v] ? ' — ' + esc(sr.motivos[v]) : '')).join('; ')}</div>` : ''}
+          ${sr.explorer ? `<div class="num" style="margin-top:4px">Escolhido no Explorer${sr.so ? ` (${pl(sr.so.length, 'item', 'itens')})` : ''}</div>` : ''}
+          ${blocoClasses(sr)}
+          ${blocoDivisao(sr)}
+          ${blocoSumario(sr)}
+          ${(sr.volumes_com_erro || []).length ? `<div class="num" style="color:var(--warn)">⚠ não consegui abrir: ${esc(sr.volumes_com_erro.join('; '))}</div>` : ''}
+          ${blocoConflitos(sr)}</div>`).join('')}
+      <datalist id="imp-titulos">${(imp.titulos || []).map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+      <div class="acoes" style="margin-top:14px"><button class="peq" id="imp-iniciar" ${p.series.length && !e.rodando ? '' : 'disabled'}>Importar ${p.series.length} série(s)</button>
+        <button class="leve peq" id="imp-fechar-previa">Cancelar</button>
+        <span class="num">JPEG ${dados.importacao ? dados.importacao.qualidade_jpeg : 85} · no máximo ${dados.importacao ? dados.importacao.altura_max : 1920} px · fica o menor arquivo · cor original</span></div>`}</div>`);
+  }
+  // esperando nas origens
+  const lista = imp.esperando || [];
+  const marcaveis = lista.filter(x => x.importavel);
+  partes.push(`<div class="painel"><h3>Esperando nas origens</h3>
+    <div class="meta">O que está nas pastas de origem (${(dados.origens || []).map(esc).join(' · ')}). Aqui só olha: nada é mexido até você importar.</div>
+    <div class="acoes" style="margin-top:10px">
+      <button class="peq" id="imp-previa" ${imp.marcados.size && !e.rodando ? '' : 'disabled'}>Ver prévia dos marcados (${imp.marcados.size})</button>
+      <button class="leve peq" id="imp-marcar-todos" ${marcaveis.length ? '' : 'disabled'}>${imp.marcados.size === marcaveis.length && marcaveis.length ? 'Desmarcar todos' : 'Marcar todos'}</button>
+      <button class="leve peq" id="imp-escolher" title="Uma pasta com séries, a pasta de uma série, ou a de um capítulo/volume só">Escolher pasta…</button>
+      <button class="leve peq" id="imp-escolher-cbz" title="Um ou vários .cbz/.zip (Ctrl/Shift para vários); entra só o que você marcar">Escolher .cbz…</button>
+      <button class="leve peq" id="imp-reler" ${imp.lendo ? 'disabled' : ''}>⟳ Ler as origens de novo</button></div>
+    ${imp.lendo && !imp.esperando ? '<div class="meta" style="margin-top:10px">Lendo as origens…</div>' :
+      !lista.length ? '<div class="meta" style="margin-top:10px">Nada esperando. 🎉</div>' :
+      `<div class="imp-l">${lista.map(x => `<label class="ir ${x.importavel ? '' : 'off'}">
+        <input type="checkbox" data-imp-marcar="${esc(x.caminho)}" ${imp.marcados.has(x.caminho) ? 'checked' : ''} ${x.importavel && !e.rodando ? '' : 'disabled'}>
+        <span class="ir-t"><b>${esc(x.titulo || x.nome)}</b>
+          ${x.titulo_na_biblioteca ? '<span class="badge b-org">já na biblioteca</span>' : ''}
+          ${x.junta_com && x.junta_com !== 'biblioteca' ? `<span class="badge b-org">também na ${esc(x.junta_com)}</span>` : ''}</span>
+        <span></span><span class="num">${esc(x.origem.split(/[\\/]/).pop())} · ${oQueEspera(x)}</span>
+        ${x.titulo && x.titulo !== x.nome || x.soltos ? `<span></span><span class="ir-o" title="${esc(x.nome)}">${x.soltos ? 'arquivos .cbz soltos na pasta da origem' : 'na origem: ' + esc(x.nome)}</span>` : ''}
+      </label>`).join('')}</div>`}
+  </div>`);
+  alvo.innerHTML = partes.join('');
+}
+
+// Organizar em volumes: 1a tela = o que vai ser feito; 2a tela (so se houver) = volumes incompletos
+async function organizarVolumes(t) {
+  const p = await post('biblioteca/organizar_previa', { titulo: t.titulo });
+  if (!p.ok) return avisar(p.erro);
+  const comCaps = p.volumes.filter(v => v.capitulos.length);
+  const completos = comCaps.filter(v => v.completo), incompletos = comCaps.filter(v => !v.completo);
+  const novos = completos.filter(v => !v.organizado);
+  const capas = completos.filter(v => v.capa === 'capa oficial').length;
+  const semCapa = completos.filter(v => v.capa === 'sem capa').map(v => v.volume);
+  if (!comCaps.length) return avisar('Nenhum volume da divisão tem capítulos para organizar.');
+  const linhas = [
+    `${pl(completos.length, 'volume completo vai', 'volumes completos vão')} para as pastas "${t.titulo} - Volume XX" (${pl(completos.reduce((a, v) => a + v.capitulos.length, 0), 'capítulo', 'capítulos')})` +
+      (completos.length - novos.length ? `; ${completos.length - novos.length} já ${completos.length - novos.length === 1 ? 'estava organizado e é refeito' : 'estavam organizados e são refeitos'}` : '') + '.',
+    'As páginas de cada volume ficam numeradas sem recomeçar a cada capítulo (000, 001…).',
+    capas ? `${pl(capas, 'volume recebe', 'volumes recebem')} a capa oficial como primeira página (os que vieram de .cbz já têm capa).` : '',
+    semCapa.length ? `Sem capa oficial baixada: vol. ${semCapa.join(', ')} (ficam sem capa).` : '',
+    p.soltos.length ? `${pl(p.soltos.length, 'capítulo continua solto', 'capítulos continuam soltos')} (fora dos volumes da divisão).` : '',
+    p.fora_do_lugar.length ? `${pl(p.fora_do_lugar.length, 'capítulo está na pasta de outro volume e volta', 'capítulos estão na pasta de outro volume e voltam')} para o lugar certo.` : '',
+    incompletos.length ? `Depois desta tela, pergunto sobre ${pl(incompletos.length, 'volume incompleto', 'volumes incompletos')}.` : '',
+  ].filter(Boolean).join('\n\n');
+  if (!await confirmar(`Organizar "${t.titulo}" em volumes?`, linhas, 'Continuar')) return;
+  let incluir = false;
+  if (incompletos.length) {
+    incluir = await dialogo({ ok: 'Organizar também', cancelar: 'Deixar soltos', titulo: `${pl(incompletos.length, 'volume está incompleto', 'volumes estão incompletos')}`,
+      texto: incompletos.map(v => `• Vol. ${v.volume} (caps. ${fmtN(v.de)}–${fmtN(v.ate)}): ${v.motivos.join('; ')}`).join('\n') +
+      '\n\nOrganizar também esses volumes, do jeito que estão? Se não, os capítulos deles continuam soltos até completar.' });
+  }
+  if (!completos.length && !incluir) return;
+  const r = await post('biblioteca/organizar', { titulo: t.titulo, incluir_incompletos: incluir });
+  if (!r.ok) return avisar(r.erro);
+  await carregar();
+  avisar(`${pl(r.volumes.length, 'volume organizado', 'volumes organizados')} (${pl(r.capitulos, 'capítulo', 'capítulos')})` +
+    (r.capas.length ? `; capa oficial em ${pl(r.capas.length, 'volume', 'volumes')}` : '') + '.', 'Pronto');
+}
+
+// Gerar .cbz: 1a tela = o que vai ser gerado; 2a tela (so se houver) = volumes incompletos
+let cbzEst = null;
+async function gerarCbz(t, volumes) {
+  const p = await post('biblioteca/cbz_previa', { titulo: t.titulo });
+  if (!p.ok) return avisar(p.erro);
+  const lista = p.volumes.filter(v => !volumes || volumes.includes(v.volume));
+  if (!lista.length) return avisar('Nenhum volume organizado para gerar. Use "Organizar em volumes" antes.');
+  const completos = lista.filter(v => v.completo), incompletos = lista.filter(v => !v.completo);
+  const refazer = lista.filter(v => v.tem_cbz).length;
+  if (completos.length || !volumes) {
+    const texto = [
+      completos.length ? `${pl(completos.length, 'volume vira', 'volumes viram')} .cbz em ${p.pasta}.` : 'Nenhum volume completo.',
+      refazer ? `${pl(refazer, 'já tem', 'já têm')} .cbz e ${refazer === 1 ? 'é gerado' : 'são gerados'} de novo (o antigo só é trocado quando o novo estiver pronto).` : '',
+      'Só os volumes organizados; capítulos soltos não viram .cbz.',
+      textoMetadados(p, completos.length ? completos : lista),
+      incompletos.length ? `Depois desta tela, pergunto sobre ${pl(incompletos.length, 'volume incompleto', 'volumes incompletos')}.` : '',
+    ].filter(Boolean).join('\n\n');
+    if (!await confirmar(volumes && volumes.length === 1 ? `Gerar o .cbz do vol. ${volumes[0]}?` : `Gerar os .cbz de "${t.titulo}"?`, texto, 'Continuar')) return;
+  }
+  let incluir = false;
+  if (incompletos.length) {
+    incluir = await dialogo({ titulo: `${pl(incompletos.length, 'volume está incompleto', 'volumes estão incompletos')}`, ok: 'Gerar também', cancelar: 'Pular esses',
+      texto: incompletos.map(v => `• Vol. ${v.volume} (caps. ${fmtN(v.de)}–${fmtN(v.ate)}): ${v.motivos.join('; ')}`).join('\n') +
+        '\n\nGerar o .cbz desses volumes do jeito que estão?' });
+  }
+  if (!completos.length && !incluir) return;
+  const r = await post('biblioteca/gerar_cbz', { titulo: t.titulo, volumes, incluir_incompletos: incluir });
+  if (!r.ok) return avisar(r.erro);
+  vigiarCbz();
+}
+
+// resumo do que vai nos metadados, para conferir antes de gerar
+function textoMetadados(p, vols) {
+  const m = p.meta || {};
+  const extras = {};               // tag a mais, de uma extensao (se houver)
+  vols.forEach(v => { if (v.tag_extra) (extras[v.tag_extra] = extras[v.tag_extra] || []).push(v.volume); });
+  const faixa = ns => ns.length === 1 ? `vol. ${ns[0]}` : `vols. ${ns[0]}–${ns[ns.length - 1]}`;
+  const editora = m.editora_eua ? `${m.editora_eua} (EUA${m.volumes_eua ? ', até o vol. ' + m.volumes_eua : ''})${m.editora_japao ? '; depois ' + m.editora_japao : ''}` : (m.editora_japao || '?');
+  return 'Metadados:\n' + [
+    `• Série: ${m.serie || '?'}${m.mangadex ? '' : ' (sem MangaDex: o nome do título)'}`,
+    `• Desenhista: ${m.desenhista || 'não achei'}`,
+    `• Editora: ${editora}`,
+    `• Tags: ${[...Object.entries(extras).map(([o, ns]) => `${o} (${faixa(ns)})`), ...(m.generos || []), m.situacao, 'Mangas'].filter(Boolean).join(', ')}`,
+    '• Comentários: os capítulos de cada volume; idioma: inglês',
+  ].join('\n');
+}
+
+function vigiarCbz() {
+  if (vigiarCbz.timer) return;
+  vigiarCbz.timer = setInterval(async () => {
+    try { cbzEst = await (await fetch('/api/biblioteca/cbz_estado')).json(); } catch (e) { return; }
+    render();
+    if (!cbzEst.rodando) {
+      clearInterval(vigiarCbz.timer); vigiarCbz.timer = null;
+      await carregar();
+      avisar(`${pl((cbzEst.gerados || []).length, '.cbz gerado', '.cbz gerados')}` +
+        ((cbzEst.erros || []).length ? `\n\nNão deu certo:\n${cbzEst.erros.join('\n')}` : '.'), (cbzEst.erros || []).length ? 'Terminou, com erros' : 'Pronto');
+    }
+  }, 1000);
+}
+
+function fmtN(n) { return Number(n) === Math.trunc(Number(n)) ? String(Math.trunc(Number(n))) : String(n); }
+
+// ------------------------------------------------------------ Leitor (0.9)
+let envioEst = null;
+// escolher os volumes (caixinhas): devolve a lista escolhida ou null (cancelou)
+function escolherVolumes(t, p) {
+  return new Promise(resolve => {
+    const fundo = document.createElement('div');
+    fundo.style.cssText = 'position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center';
+    const lista = p.volumes;
+    fundo.innerHTML = `<div class="painel" style="width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column">
+      <h3>Enviar "${esc(t.titulo)}" ao leitor</h3>
+      <div class="meta">Para ${esc(p.leitor)}: ${esc(p.destino)}/ · escolha os volumes</div>
+      <div class="acoes" style="margin:8px 0"><button class="leve peq" data-sel="todos">Todos</button><button class="leve peq" data-sel="nenhum">Nenhum</button>
+        <button class="leve peq" data-sel="novos">Só os que não estão no leitor</button></div>
+      <div style="overflow-y:auto;flex:1;border:1px solid var(--line);border-radius:8px;padding:4px 8px">${lista.map(v => `<label class="fila-k">
+        <input type="checkbox" data-vol="${v.volume}" ${v.ja_no_leitor ? '' : 'checked'}><span style="flex:1">Vol. ${v.volume}</span>
+        <span class="num">${v.ja_no_leitor ? '<span class="badge b-org">já no leitor</span> ' : ''}${tamanho(v.bytes)}</span></label>`).join('')}</div>
+      <div class="acoes" style="margin-top:10px;justify-content:flex-end"><span class="num" id="sel-resumo" style="flex:1"></span>
+        <button class="leve" data-sel="cancelar">Cancelar</button><button data-sel="ok">Enviar</button></div></div>`;
+    const caixas = () => [...fundo.querySelectorAll('[data-vol]')];
+    const resumo = () => {
+      const m = caixas().filter(c => c.checked).map(c => lista.find(v => v.volume === Number(c.dataset.vol)));
+      fundo.querySelector('#sel-resumo').textContent = `${pl(m.length, 'volume', 'volumes')} · ${tamanho(m.reduce((a, v) => a + v.bytes, 0))}`;
+      fundo.querySelector('[data-sel="ok"]').disabled = !m.length;
+    };
+    fundo.addEventListener('change', resumo);
+    fundo.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-sel]'); if (!b) return;
+      const s = b.dataset.sel;
+      if (s === 'todos' || s === 'nenhum' || s === 'novos') {
+        caixas().forEach(c => { c.checked = s === 'todos' || (s === 'novos' && !lista.find(v => v.volume === Number(c.dataset.vol)).ja_no_leitor); });
+        return resumo();
+      }
+      fundo.remove();
+      resolve(s === 'ok' ? caixas().filter(c => c.checked).map(c => Number(c.dataset.vol)) : null);
+    });
+    document.body.appendChild(fundo);
+    resumo();
+  });
+}
+
+async function enviarLeitor(t, volumes) {
+  let p = await post('leitor/envio_previa', { titulo: t.titulo, volumes });
+  if (!p.ok) return avisar(p.erro);
+  if (!p.volumes.length) return avisar('Nenhum volume com .cbz para enviar. Gere os .cbz antes.');
+  const escolheu = !volumes;
+  if (escolheu) {                 // ⋯ Mais acoes: escolhe os volumes nas caixinhas (a lista ja e a confirmacao)
+    const quais = await escolherVolumes(t, p);
+    if (!quais) return;
+    p = { ...p, volumes: p.volumes.filter(v => quais.includes(v.volume)) };
+  }
+  const novos = p.volumes.filter(v => !v.ja_no_leitor), ja = p.volumes.filter(v => v.ja_no_leitor);
+  const mb = l => tamanho(l.reduce((a, v) => a + v.bytes, 0));
+  const faixa = l => l.map(v => v.volume).join(', ');
+  if (novos.length && !escolheu && !await confirmar(volumes && volumes.length === 1 ? `Enviar o vol. ${volumes[0]} ao leitor?` : `Enviar "${t.titulo}" ao leitor?`,
+    `${pl(novos.length, 'volume vai', 'volumes vão')} para ${p.leitor}: ${p.destino}/ (${mb(novos)}).` +
+    `\n\nVols. ${faixa(novos)}.` + (ja.length ? `\n\nDepois desta tela, pergunto sobre ${pl(ja.length, 'volume que já está', 'volumes que já estão')} no leitor.` : ''),
+    'Continuar')) return;
+  let substituir = false;
+  if (ja.length) {
+    substituir = await dialogo({ titulo: `${pl(ja.length, 'volume já está', 'volumes já estão')} no leitor`, ok: 'Substituir', cancelar: 'Pular esses',
+      texto: `Vols. ${faixa(ja)} (${mb(ja)}).\n\nSubstituir pelos .cbz de agora? O arquivo de mesmo nome no leitor é trocado; nada mais é apagado.` });
+  }
+  if (!novos.length && !substituir) return;
+  const r = await post('leitor/enviar', { titulo: t.titulo, volumes: p.volumes.map(v => v.volume), substituir });
+  if (!r.ok) return avisar(r.erro);
+  vigiarEnvio();
+}
+async function lerFila() {
+  try { envioEst = await (await fetch('/api/leitor/envio_estado')).json(); } catch (e) { return; }
+  topoLeitor();
+}
+function vigiarEnvio() {
+  if (vigiarEnvio.timer) return;
+  const antes = new Set(((envioEst && envioEst.itens) || []).filter(x => x.status === 'enviado' || x.status === 'erro').map(x => x.titulo + '|' + x.volume + '|' + x.fim));
+  vigiarEnvio.timer = setInterval(async () => {
+    await lerFila();
+    render();
+    if (!envioEst.rodando) {
+      clearInterval(vigiarEnvio.timer); vigiarEnvio.timer = null;
+      await carregar(); lerLeitor(true);
+      const desta = (envioEst.itens || []).filter(x => !antes.has(x.titulo + '|' + x.volume + '|' + x.fim));
+      const ok = desta.filter(x => x.status === 'enviado'), ruins = desta.filter(x => x.status === 'erro');
+      avisar(`${pl(ok.length, 'volume enviado', 'volumes enviados')} ao leitor` +
+        (ruins.length ? `.\n\nNão deu certo:\n${ruins.map(x => `${x.titulo} vol. ${x.volume}: ${x.erro}`).join('\n')}` : '. A caixinha "Leitor" foi marcada.'),
+        ruins.length ? 'Terminou, com erros' : 'Pronto');
+    }
+  }, 1000);
+}
+lerFila().then(() => { if (envioEst && envioEst.rodando) vigiarEnvio(); });
+let leitorEst = null, leitorNav = null;      // leitorNav: {caminho, pastas} ao escolher a pasta
+async function lerLeitor(forcar) {
+  try { leitorEst = await (await fetch('/api/leitor/estado' + (forcar ? '?forcar=1' : ''))).json(); } catch (e) { return; }
+  topoLeitor();
+  if (aba === 'config') renderConfig();
+  if (leitorEst.marcados_agora) carregar();       // marcou a caixinha Leitor em volumes que ja estavam la
+}
+function topoLeitor() {
+  const el = $('leitor-topo'); if (!el) return;
+  const k = leitorEst, f = envioEst;
+  const itens = (f && f.itens) || [];
+  if (f && f.rodando) {
+    const feitos = itens.filter(x => x.status === 'enviado' || x.status === 'erro').length;
+    el.innerHTML = `📱 enviando ao leitor: ${feitos + 1} de ${itens.length} ▾`;
+  } else {
+    el.innerHTML = !k || !k.ligado ? (itens.length ? '📱 envios ▾' : '') : !k.pasta ? '📱 Leitor ligado · escolha a pasta de mangás'
+      : k.pasta_existe === false ? `📱 Leitor (${esc(k.via || 'cabo')}) · a pasta ${esc(k.pasta)} ainda não existe` : `📱 Leitor (${esc(k.via || 'cabo')}) · ${pl(k.cbz || 0, '.cbz', '.cbz')}${itens.length ? ' ▾' : ''}`;
+  }
+  const lista = $('lista-leitor');
+  if (lista) {
+    const icone = { 'na fila': '⏳', 'enviando': '⬆️', 'enviado': '✅', 'erro': '⚠️' };
+    lista.innerHTML = `<div class="num" style="padding:4px 6px"><b>Envio ao leitor</b>${f && f.pendentes ? ` · ${pl(f.pendentes, 'falta', 'faltam')} ${f.pendentes}` : ''}</div>` +
+      (itens.length ? itens.map(x => `<div class="fila-k"><span>${icone[x.status] || ''}</span><span style="flex:1">${esc(x.titulo)} · vol. ${x.volume}</span>
+        <span class="num" ${x.erro ? `title="${esc(x.erro)}" style="color:var(--warn)"` : ''}>${x.status === 'erro' ? 'erro' : x.status}${x.status !== 'erro' ? ' · ' + tamanho(x.bytes) : ''}</span></div>`).join('')
+        : '<div class="num" style="padding:4px 6px">Nada na fila.</div>') +
+      `<div style="display:flex;gap:6px;padding:6px">${itens.some(x => x.status === 'enviado' || x.status === 'erro') ? '<button class="leve peq" id="leitor-limpar-fila">Limpar os que terminaram</button>' : ''}
+        <button class="leve peq" id="leitor-ir-config">Configurações do leitor</button></div>`;
+  }
+}
+function painelLeitor() {
+  const k = leitorEst || {};
+  const status = !leitorEst ? 'Olhando…' : k.erro ? `Não consegui ler o leitor: ${esc(k.erro)}`
+    : k.ligado ? `Ligado: <b>${esc(k.nome || 'Leitor')}</b> ${k.tipo === 'wifi' ? `(pelo Wi-Fi, ${esc(k.wifi && k.wifi.host || '')})` : k.tipo === 'dispositivo' ? '(pelo cabo, como dispositivo)' : '(pelo cabo, como unidade)'}`
+    : 'Não encontrado. Ligue o leitor pelo cabo, ou ligue a tela e o Servidor SSH do KOReader para o Wi-Fi.';
+  const w = k.wifi || {};
+  const nav = leitorNav;
+  return `<div class="meta">O KOReader (no leitor ou no celular) lê os .cbz. O app só copia para a pasta de mangás e marca a caixinha "Leitor"; nunca apaga nada no aparelho.</div>
+    <div class="cfg" style="margin-top:10px">
+      <div class="rot">Situação</div><div>${status} <button class="leve peq" id="leitor-procurar">Procurar de novo</button></div>
+      <div class="rot">Pelo Wi-Fi (SSH)</div><div>
+        <input type="text" id="leitor-wifi-host" value="${esc(w.host || '')}" placeholder="IP do leitor, ex.: 192.168.0.50" style="width:170px">
+        porta <input type="text" id="leitor-wifi-porta" value="${esc(String(w.porta || 2222))}" style="width:60px">
+        <button class="peq" id="leitor-wifi-salvar">Salvar e procurar</button>
+        <div class="num" style="margin-top:4px">${w.desligado ? 'Envio pelo Wi-Fi desligado.' : 'O IP aparece no KOReader em Rede › Informações da rede.'}
+          ${w.chave === false ? ' ⚠ Falta a chave de acesso (dados/leitor_ssh).' : ''}
+          No KOReader: Servidor SSH ligado, com "Login apenas com chave". O leitor precisa estar com a tela ligada e o Wi-Fi conectado.</div></div>
+      <div class="rot">Pasta de mangás</div><div>${k.pasta ? `<code>${esc(k.pasta)}</code>${k.ligado && k.pasta_existe !== undefined ? (k.pasta_existe ? ` · ${pl(k.cbz || 0, '.cbz', '.cbz')} lá` : ' · ainda não existe (é criada no primeiro envio)') : ''}` : 'ainda não escolhida'}
+        ${k.ligado ? ` <button class="leve peq" id="leitor-escolher">${k.pasta ? 'Trocar' : 'Escolher'}…</button>` : ''}
+        ${k.ligado && !k.pasta && k.sugestao ? ` <button class="peq" data-leitor-usar="${esc(k.sugestao)}">Usar ${esc(k.sugestao)}</button>` : ''}</div>
+    </div>
+    ${nav ? `<div class="pastas-l" style="margin-top:8px">
+      <div class="pl"><code style="flex:1">Leitor/${esc(nav.caminho)}</code>${nav.cbz ? `<span class="num">${pl(nav.cbz, '.cbz', '.cbz')} aqui</span>` : ''}
+        ${nav.caminho ? `<button class="leve peq" data-leitor-ir="${esc(nav.caminho.split('/').slice(0, -1).join('/'))}">⬆ voltar</button>` : ''}
+        ${nav.caminho ? `<button class="peq" data-leitor-usar="${esc(nav.caminho)}">Usar esta pasta</button>` : ''}</div>
+      ${nav.pastas.map(n => `<div class="pl"><span style="flex:1">📁 ${esc(n)}</span><button class="leve peq" data-leitor-ir="${esc((nav.caminho ? nav.caminho + '/' : '') + n)}">abrir</button></div>`).join('') || '<div class="num">nenhuma subpasta</div>'}
+      <div class="pl"><input type="text" id="leitor-nova" placeholder="ou digite, ex.: documents/Mangas (é criada no primeiro envio)"><button class="peq" id="leitor-usar-digitada">Usar</button></div>
+    </div>` : ''}`;
+}
+async function abrirPastaLeitor(caminho) {
+  const r = await post('leitor/pastas', { caminho });
+  if (!r.ok) return avisar(r.erro);
+  leitorNav = r; renderConfig();
+}
+async function usarPastaLeitor(caminho) {
+  const r = await post('leitor/pasta', { caminho });
+  if (!r.ok) return avisar(r.erro);
+  leitorNav = null; leitorEst = r; topoLeitor(); renderConfig();
+  if (r.marcados_agora) { await carregar(); avisar(`${pl(r.marcados_agora, 'volume já estava', 'volumes já estavam')} no leitor: a caixinha "Leitor" foi marcada.`, 'Leitor'); }
+}
+// (a procura do leitor comeca depois de a biblioteca aparecer: ver abrir())
+
+// "1 capítulo novo" / "41 capítulos novos"
+function pl(n, um, varios) { return `${n} ${n === 1 ? um : varios}`; }
+
+// o que a serie tem esperando, numa linha
+function oQueEspera(x) {
+  const sem = (x.volumes_sem_numero || []).length, cbz = /^volumes|^misto/.test(x.formato || '');
+  if (!x.importavel) {
+    if (cbz && sem) return `${pl(x.volumes_arquivo, 'volume .cbz', 'volumes .cbz')} sem o número do capítulo nas páginas · ainda não dá para separar`;
+    if (x.volumes_nao_lidos && x.volumes_nao_lidos === x.volumes_arquivo) return `${pl(x.volumes_arquivo, 'volume .cbr/.rar', 'volumes .cbr/.rar')} · ainda não`;
+    if ((x.repetidos || []).length) return `capítulo numa pasta e também dentro de um volume (${esc(x.repetidos[0])}${x.repetidos.length > 1 ? '…' : ''}) · deixe só um dos dois`;
+    return 'pastas de volume sem capítulos dentro · ainda não';
+  }
+  const partes = [];
+  // a faixa (de-ate) e de todos os capitulos: so mostra quando todos sao novos
+  if (x.novos) partes.push(pl(x.novos, 'capítulo novo', 'capítulos novos') + (x.ja_na_biblioteca ? '' : ` (${esc(faixa(x.de, x.ate))})`));
+  if (x.ja_na_biblioteca) partes.push(pl(x.ja_na_biblioteca, 'capítulo que já está na biblioteca', 'capítulos que já estão na biblioteca')
+    + (cbz ? ' — a do volume fechado substitui' : ''));
+  if (cbz) partes.push(`em ${pl(x.volumes_arquivo, 'volume', 'volumes')} (${esc(x.formato)})`);
+  if (sem) partes.push(x.capitulos
+    ? `${pl(sem, 'volume sem o número do capítulo', 'volumes sem o número do capítulo')}: os capítulos dele${sem > 1 ? 's' : ''} saem do sumário, lido na prévia`
+    : 'sem o número do capítulo nas páginas: os capítulos saem do sumário, lido na prévia');
+  return partes.join(' · ');
+}
+
+
+async function iniciarImportacao() {
+  const series = imp.previa.series;
+  const primeira = !dados.usar_biblioteca;
+  const texto = `${series.map(s => '• ' + s.titulo + ' — ' + s.capitulos.length + ' capítulos').join('\n')}\n\n` +
+    'Os capítulos são tratados (JPEG, no máximo 1920 px, fica o menor) e conferidos. Os originais NÃO são apagados: continuam onde estão.' +
+    (primeira ? `\n\nPrimeira importação: a partir de agora a aba Biblioteca mostra a biblioteca organizada (${dados.biblioteca}). ` +
+      'Os títulos que ainda não foram importados ficam aqui, esperando. Dá para voltar ao modo antigo em Configurações.' : '');
+  if (!await confirmar('Importar agora?', texto, 'Importar', true)) return;
+  const r = await post('importar/iniciar', { ativar: primeira, itens: series.map(s => ({ caminho: s.caminho, titulo: s.titulo, decisoes: imp.decisoes[s.caminho] || {},
+                                                    classes: imp.classes[s.caminho] || {},
+                                                    so: s.so })) });
+  if (!r.ok) return avisar(r.erro);
+  imp.estado = { rodando: true, total: series.length, feitos: 0 };
+  imp.previa = null;
+  renderImportar();
+  vigiarImportacao();
+}
+
+// ------------------------------------------------------------ render geral
+// o que cada busca e; "erro: ..." nao conta como buscando
+const TIPO_BUSCA = [['busca', 'divisão em volumes', 'divisão'], ['busca_info', 'situação, lançamentos e anime', 'lançamentos'], ['busca_capas', 'capas', 'capas']];
+const ativa = v => !!v && !String(v).startsWith('erro');
+function emBusca(t) { return TIPO_BUSCA.some(([k]) => ativa(t[k])); }
+function renderBuscas() {
+  const itens = [];
+  for (const t of dados.titulos) for (const [k, nome, curto] of TIPO_BUSCA) if (t[k]) { const proprio = k === 'busca' && t[k] !== 'buscando' && t[k] !== 'na fila' && ativa(t[k]); itens.push({ t, nome: proprio ? t[k] : nome, curto: proprio ? t[k] : curto, est: String(t[k]) }); }
+  const agora = itens.filter(i => ativa(i.est) && i.est !== 'na fila'), fila = itens.filter(i => i.est === 'na fila'), erros = itens.filter(i => !ativa(i.est));
+  const bg = dados.busca_geral || {};
+  const menu = $('menu-busca');
+  if (!agora.length && !fila.length && !erros.length) {
+    $('estado').innerHTML = dados.hora === 'guardada' ? 'mostrando a última leitura… atualizando' : dados.hora ? 'atualizado às ' + dados.hora : '';
+    menu.classList.remove('aberto');
+    return;
+  }
+  const n = agora.length + fila.length;
+  const primeiro = agora[0] || fila[0];
+  $('estado').innerHTML = `<button class="estado-btn" data-abre-menu title="Ver o que está sendo buscado">${n
+    ? `<b>${n}</b> buscando…<span class="det"> ${esc(primeiro.t.titulo)} · ${esc(primeiro.curto)}</span>`
+    : ''}${erros.length ? `${n ? ' · ' : ''}<span style="color:var(--warn)">⚠ ${erros.length} com erro</span>` : ''} ▾</button>`;
+  const linha = i => `<button data-ir="${esc(i.t.uid)}">${esc(i.t.titulo)}<small>${esc(i.nome)}${!ativa(i.est) ? ' — ' + esc(i.est) : ''}</small></button>`;
+  $('lista-busca').innerHTML =
+    (bg.rodando ? `<div class="grupo">Volumes novos em todos: ${Math.min(bg.feitos + 1, bg.total)} de ${bg.total}</div>` : '') +
+    (agora.length ? '<div class="grupo">Buscando agora</div>' + agora.map(linha).join('') : '') +
+    (fila.length ? `<div class="grupo">Na fila (${fila.length})</div>` + fila.map(linha).join('') : '') +
+    (erros.length ? '<div class="grupo">Deu erro (clique no título e tente de novo)</div>' + erros.map(linha).join('') : '');
+}
+
+function render() {
+  if (!dados) return;
+  document.querySelectorAll('#abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === aba));
+  document.querySelectorAll('.aba').forEach(s => s.classList.toggle('on', s.id === 'aba-' + aba));
+  document.querySelectorAll('.vistas button').forEach(b => b.classList.toggle('on', b.dataset.vista === vista));
+  $('ordem').value = ordem;
+  renderBuscas();
+  renderFiltros();
+  renderColecao();
+  renderLado();
+  renderRevisar();
+  if (aba !== 'biblioteca') renderRodape();
+  if (aba === 'config') renderConfig();
+  if (aba === 'importar') { if (!imp.esperando && !imp.lendo) lerOrigens(); else renderImportar(); }
+  $('atualizar').hidden = !!dados.usar_biblioteca;   // a biblioteca só muda pela importação
+  salvarPref();
+}
+
+// ------------------------------------------------------------ servidor
+async function post(tipo, corpo) {
+  return (await fetch('/api/' + tipo, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })).json();
+}
+
+// ------------------------------------------------------------ abertura (splash)
+function textoSplash(t) { const el = $('splash-texto'); if (el) el.textContent = t; }
+function tirarSplash() {
+  const s = $('splash'); if (!s) return;
+  s.style.opacity = '0'; setTimeout(() => s.remove(), 300);
+}
+async function abrir() {
+  // 1) a ultima biblioteca guardada aparece na hora (logo depois de ligar o PC, ler as pastas demora)
+  const inicio = Date.now();
+  const lento = setInterval(() => {
+    const s = Math.round((Date.now() - inicio) / 1000);
+    if ($('splash')) textoSplash(s < 15 ? 'Lendo a biblioteca…' : `Lendo a biblioteca… (${s} s; logo depois de ligar o PC demora mais)`);
+  }, 3000);
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      const g = await (await fetch('/api/dados?guardada=1', { cache: 'no-store' })).json();
+      if (g && g.titulos && !dados) {
+        dados = g; dados.hora = 'guardada'; render(); tirarSplash();
+      }
+      break;
+    } catch (e) {
+      // o painel ainda nao respondeu (ligando): tenta de novo; muito tempo sem resposta -> a tela
+      // "Ligando o painel…" religa o Python
+      textoSplash(`O painel ainda não respondeu, tentando de novo… (${tentativa})`);
+      if (tentativa >= 15) return location.reload();
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  }
+  // 2) a leitura nova (atualiza a tela quando termina)
+  await carregar();
+  clearInterval(lento);
+  tirarSplash();
+  // 3) o que e lento fica para depois de a biblioteca aparecer
+  setTimeout(() => { lerLeitor(); setInterval(() => { if (!document.hidden) lerLeitor(); }, 30000); }, 4000);
+}
+
+async function carregar(tentativas = 3) {
+  if (arrastando) return;
+  const b = $('atualizar');
+  b.disabled = true;
+  try {
+    for (let k = 1; ; k++) {
+      try {
+        dados = await (await fetch('/api/dados', { cache: 'no-store' })).json();
+        break;
+      } catch (e) {
+        if (k >= tentativas) throw e;
+        await new Promise(r => setTimeout(r, 1500));      // o painel pode estar reiniciando: tenta de novo
+      }
+    }
+    dados.hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (editor && !achar(editor.uid)) editor = null;
+    if (sel && !achar(sel)) sel = null;
+    render();
+    vigiarBuscas();
+  } catch (e) {
+    if (!dados) $('colecao').innerHTML = `<div class="erro">Não consegui ler os dados. O painel está ligado? (${esc(e.message)})</div>`;
+  } finally {
+    b.disabled = false;
+  }
+}
+
+// selo do topo do titulo: de onde os capitulos vieram (de um volume fechado ou soltos)
+function seloFormato(t) {
+  const o = t.origem_capitulos;
+  if (!o || !(o.de_volume + o.soltos)) return '';
+  const txt = !o.soltos ? 'todos de volume' : !o.de_volume ? 'todos capítulos soltos' : `${o.de_volume} de volume · ${o.soltos} capítulos`;
+  return `<span class="badge b-sem" title="De onde vieram os capítulos importados: de um volume fechado ou soltos">${txt}</span>`;
+}
+
+// selo de uma extensao de marcacao (se houver); clique abre o item de menu dela
+function seloExtra(t) {
+  const x = t.selo_extra;
+  if (!x || !x.texto) return '';
+  return `<button class="badge ${esc(x.cls || 'b-sem')}" ${t.menu_extra ? 'data-acao="marcacao"' : ''} title="${esc(x.dica || '')}" style="border:0;cursor:${t.menu_extra ? 'pointer' : 'default'};font:inherit;font-size:inherit">${esc(x.texto)}</button>`;
+}
+
+// [1,2,3,5] -> '1-3, 5'
+function faixaNumeros(ns) {
+  const s = [...new Set(ns)].sort((a, b) => a - b), saida = [];
+  for (let i = 0; i < s.length; i++) {
+    let j = i;
+    while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++;
+    saida.push(i === j ? `${s[i]}` : `${s[i]}-${s[j]}`);
+    i = j;
+  }
+  return saida.join(', ');
+}
+
+async function acao(tipo, t, fonte) {
+  const titulo = t.titulo;
+  fecharMenus();
+  if (tipo === 'editar') return abrirEditor(t);
+  if (tipo === 'colar') return colarLista(t);
+  if (tipo === 'formato') return escolherFormato(t);
+  if (tipo === 'organizar') return organizarVolumes(t);
+  if (tipo === 'gerar-cbz') return gerarCbz(t, null);
+  if (tipo === 'enviar-leitor') return enviarLeitor(t, null);
+  if (tipo === 'excluir') {
+    const ok = await confirmar(`Excluir "${titulo}" da biblioteca?`,
+      `${pl(t.total_capitulos || 0, 'capítulo', 'capítulos')} vão para a lixeira da biblioteca (${dados.biblioteca}\\.excluidos). ` +
+      'O título some da aba Biblioteca. Dá para restaurar em Configurações › Lixeira da biblioteca, ou apagar de vez por lá.', 'Excluir', true);
+    if (!ok) return;
+    const r = await post('biblioteca/excluir', { titulo });
+    if (!r.ok) return avisar(r.erro);
+    sel = null; lixeira = null;
+    return carregar();
+  }
+  if (tipo === 'conferidos') {
+    const c = t.volumes.filter(v => v.origem === 'Conferida por você').map(v => v.volume);
+    const faixa = await perguntar(`Volumes de "${titulo}" conferidos no sumário oficial`,
+      'Digite os volumes que você conferiu no sumário do volume oficial (ex.: a prévia do volume numa loja oficial): começo e fim de cada um.\n\n' +
+      'Eles passam a "Conferida por você" e contam como oficial (✅). Os de fora que estavam conferidos voltam para a origem de antes.\n\n' +
+      'Ex.: 1-25, todos ou nenhum. Se depois você mudar a faixa de um volume conferido, ele volta a ser "Manual".',
+      c.length ? faixaNumeros(c) : '');
+    if (faixa === null) return;
+    const r = await post('conferidos', { titulo, raiz: t.raiz, faixa });
+    if (!r.ok) return avisar(r.erro);
+    return carregar();
+  }
+  if (tipo === 'marcacao') {
+    const m = t.menu_extra || {};
+    const resposta = await perguntar(m.pergunta_titulo || m.texto || '', m.pergunta_texto || '', m.valor || '');
+    if (resposta === null) return;
+    const r = await post('biblioteca/marcacao', { titulo, resposta });
+    if (!r.ok) return avisar(r.erro);
+    if (r.mensagem) avisar(r.mensagem, titulo);  // titulo = o do aviso
+    return carregar();
+  }
+  if (tipo === 'serie') {
+    const link = await perguntar(`Série errada em "${titulo}"?`, 'Cole o link certo da série (' + (nomesFontes('link_serie') || 'nenhuma fonte ligada') + ')' + '. As capas e os lançamentos são buscados de novo com ele.\n\nDeixe vazio e salve para voltar à busca automática.', '');
+    if (link === null) return;
+    const r = await post('serie', { titulo, raiz: t.raiz, link });
+    if (!r.ok) avisar(r.erro);
+    return carregar();
+  }
+  if (tipo === 'anime') {
+    const cap = await perguntar(`Onde o anime de "${titulo}" para?`, 'Digite o número do último capítulo que o anime adapta (ex.: 24).\n\nDeixe vazio e salve para voltar a usar o MangaUpdates.', t.anime && t.anime.manual ? t.anime.ate_capitulo : '');
+    if (cap === null) return;
+    const r = await post('anime', { titulo, raiz: t.raiz, capitulo: cap });
+    if (!r.ok) avisar(r.erro);
+    return carregar();
+  }
+  if (tipo === 'aprovar' && !await confirmar(`Usar a divisão do ${fonte}?`, `"${titulo}"\n\nIsso só atualiza o mapa de volumes; nenhuma pasta é movida. Dá para desfazer depois.`, 'Usar esta')) return;
+  if (tipo === 'descartar' && !await confirmar('Descartar as sugestões?', `"${titulo}"`, 'Descartar', true)) return;
+  if (tipo === 'desfazer' && !await confirmar('Desfazer a última mudança?', `"${titulo}"\n\nÚltima mudança: ${t.historico}`, 'Desfazer')) return;
+  // "Usar esta" / "Descartar": a sugestao some assim que da certo; um segundo clique enquanto a tela
+  // ainda recarrega nao roda de novo (antes dava "sugestao nao encontrada", 11/11/2026)
+  const unico = tipo === 'aprovar' || tipo === 'descartar';
+  if (unico && acao.aplicando) return;
+  if (unico) acao.aplicando = true;
+  try {
+    const r = await post(tipo, { titulo, raiz: t.raiz, fonte });
+    if (!r.ok) avisar(r.erro);
+    else if (tipo === 'agrupar') localStorage.setItem('sec:sug', '1');
+    else if (unico) { t.sugestao = null; render(); }
+    await carregar();
+  } finally {
+    if (unico) acao.aplicando = false;
+  }
+}
+
+let timerBusca = null;
+function vigiarBuscas() {
+  const ativo = dados && (dados.titulos.some(t => emBusca(t)) || (dados.busca_geral || {}).rodando);
+  if (ativo && !timerBusca) timerBusca = setInterval(carregar, 5000);
+  if (!ativo && timerBusca) { clearInterval(timerBusca); timerBusca = null; }
+}
+let timerAuto = null;
+function aplicarAuto() {
+  clearInterval(timerAuto);
+  if (localStorage.getItem('auto') === '1') timerAuto = setInterval(() => { if (!(dados && dados.usar_biblioteca)) carregar(); }, 30000);
+}
+
+function fecharMenus(exceto) {
+  document.querySelectorAll('.menu.aberto, .pop.aberto').forEach(m => m !== exceto && m.classList.remove('aberto'));
+}
+
+// ------------------------------------------------------------ eventos
+document.addEventListener('click', e => {
+  // capa ampliada
+  if (lb) {
+    const b = e.target.closest('[data-lb]');
+    if (b && b.dataset.lb !== 'fechar') { lb.i = Math.min(lb.itens.length - 1, Math.max(0, lb.i + +b.dataset.lb)); return renderCapa(); }
+    if (b || !e.target.closest('img')) { lb = null; return renderCapa(); }
+    return;
+  }
+  // fechar menus ao clicar fora
+  if (!e.target.closest('.menu, .pop')) fecharMenus();
+
+  const a = e.target.closest('#abas [data-aba]');
+  if (a) { aba = a.dataset.aba; return render(); }
+  if (e.target.closest('#btn-filtros')) { const p = $('pop-filtros'); fecharMenus(p); p.classList.toggle('aberto'); return; }
+  const tf = e.target.closest('[data-tirar-filtro]');
+  if (tf) { filtros.delete(tf.dataset.tirarFiltro); return render(); }
+  if (e.target.closest('[data-limpar-filtros]')) { filtros.clear(); return render(); }
+  const vb = e.target.closest('[data-vista]');
+  if (vb) { vista = vb.dataset.vista; return render(); }
+  if (e.target.id === 'procurar-todos') {
+    e.target.disabled = true;
+    return post('procurar_todos', {}).then(r => { if (!r.ok) avisar(r.erro); else if (!r.total) avisar('Nenhum título em andamento com divisão para procurar.', 'Nada para procurar'); return carregar(); });
+  }
+  const ci = e.target.closest('[data-ciente]');
+  if (ci) return ficarCiente(ci.dataset.uid, ci.dataset.ciente);
+  const cvolta = e.target.closest('[data-ciente-volta]');
+  if (cvolta) return post('ciente', { uid: cvolta.dataset.uid, chave: cvolta.dataset.cienteVolta, desfazer: true }).then(carregar);
+  if (e.target.closest('[data-ver-adiados]')) { e.preventDefault(); verAdiados = !verAdiados; return renderRevisar(); }
+  const abrirT = e.target.closest('[data-abrir-titulo]');
+  if (abrirT) { sel = abrirT.dataset.abrirTitulo; aba = 'biblioteca'; editor = null; return render(); }
+
+  // configurações
+  const ct = e.target.closest('[data-cfg-tema]');
+  if (ct) { localStorage.setItem('tema', ct.dataset.cfgTema); aplicarTema(); return renderConfig(); }
+  const cl = e.target.closest('[data-cfg-largura]');
+  if (cl) { localStorage.setItem('largura', cl.dataset.cfgLargura); document.documentElement.dataset.largura = cl.dataset.cfgLargura; return renderConfig(); }
+  const cv = e.target.closest('[data-cfg-vista]');
+  if (cv) { vista = cv.dataset.cfgVista; render(); return renderConfig(); }
+  if (e.target.id === 'cfg-atualizar') return carregar().then(renderConfig);
+  const iv = e.target.closest('[data-inc-voltar]');
+  if (iv) { const t = achar(iv.dataset.incVoltar); return post('incompleto', { titulo: t.titulo, raiz: t.raiz, chave: '*', ignorar: false }).then(carregar).then(renderConfig); }
+  const dv = e.target.closest('[data-dup-voltar]');
+  if (dv) { const t = achar(dv.dataset.dupVoltar); return post('duplicado', { titulo: t.titulo, raiz: t.raiz, chave: '*', ignorar: false }).then(carregar).then(renderConfig); }
+  const tp = e.target.closest('[data-tirar-pasta]');
+  if (tp) {
+    return confirmar('Parar de ler esta pasta?', `${tp.dataset.tirarPasta}\n\nNada é apagado; o painel só deixa de mostrar os títulos dela.`, 'Parar de ler')
+      .then(ok => ok && post('pastas', { acao: 'remover', caminho: tp.dataset.tirarPasta }).then(r => { if (!r.ok) avisar(r.erro); return carregar(); }).then(renderConfig));
+  }
+  if (e.target.id === 'primeira-pasta') {
+    e.target.disabled = true; e.target.textContent = 'Abrindo…';
+    return post('escolher_pasta', {}).then(async r => {
+      if (!r.ok) avisar(r.erro);
+      if (r.caminho) { const a = await post('pastas', { acao: 'adicionar', caminho: r.caminho }); if (!a.ok) avisar(a.erro); }
+      return carregar();
+    });
+  }
+  if (e.target.id === 'ext-escolher') {
+    e.target.disabled = true; e.target.textContent = 'Abrindo…';
+    return post('escolher_pasta', {}).then(async r => {
+      if (!r.ok) avisar(r.erro);
+      if (r.caminho) { const a = await post('fontes/pasta', { caminho: r.caminho }); if (!a.ok) avisar(a.erro); }
+      await carregar(); renderConfig();
+    });
+  }
+  if (e.target.id === 'ext-tirar') {
+    return post('fontes/pasta', { caminho: '' }).then(async () => { await carregar(); renderConfig(); });
+  }
+  if (e.target.id === 'escolher-pasta') {
+    e.target.disabled = true; e.target.textContent = 'Abrindo…';
+    return post('escolher_pasta', {}).then(r => { if (!r.ok) avisar(r.erro); if (r.caminho) $('nova-pasta').value = r.caminho; }).finally(renderConfig.bind(null, true));
+  }
+  if (e.target.id === 'escolher-bib') {
+    e.target.disabled = true; e.target.textContent = 'Abrindo…';
+    return post('escolher_pasta', {}).then(r => { if (!r.ok) avisar(r.erro); renderConfig(); if (r.caminho) $('nova-bib').value = r.caminho; });
+  }
+  if (e.target.id === 'trocar-pasta-cbz') {
+    const c = $('nova-pasta-cbz').value.trim();
+    if (!c) return;
+    return confirmar('Trocar a pasta dos .cbz?', `${dados.pasta_cbz}\n→ ${c}\n\nSó muda o endereço; os .cbz que já existem não são movidos.`, 'Trocar')
+      .then(ok => ok && post('biblioteca/pasta_cbz', { caminho: c }).then(r => { if (!r.ok) avisar(r.erro); return carregar(); }).then(renderConfig));
+  }
+  if (e.target.id === 'trocar-bib') {
+    const c = $('nova-bib').value.trim();
+    if (!c) return;
+    return confirmar('Trocar o lugar da biblioteca?', `${dados.biblioteca}\n→ ${c}\n\nSó muda o endereço; nada é movido. A pasta nova é criada se não existir.`, 'Trocar')
+      .then(ok => ok && post('biblioteca', { caminho: c }).then(r => { if (!r.ok) avisar(r.erro); return carregar(); }).then(renderConfig));
+  }
+  if (e.target.id === 'add-pasta') {
+    const c = $('nova-pasta').value.trim();
+    if (!c) return;
+    return post('pastas', { acao: 'adicionar', caminho: c }).then(r => { if (!r.ok) avisar(r.erro); return carregar(); }).then(renderConfig);
+  }
+  if (e.target.id === 'cfg-capas') {
+    e.target.disabled = true;
+    Promise.all(dados.titulos.filter(t => !t.capa).map(t => post('capas', { titulo: t.titulo }))).then(carregar);
+    return;
+  }
+
+  // aba Importar
+  if (e.target.id === 'imp-reler') return lerOrigens();
+  if (e.target.id === 'imp-previa') return abrirPrevia([...imp.marcados]);
+  if (e.target.id === 'imp-fechar-previa') { imp.previa = null; return renderImportar(); }
+  if (e.target.id === 'imp-iniciar') return iniciarImportacao();
+  if (e.target.id === 'imp-marcar-todos') {
+    const todos = (imp.esperando || []).filter(x => x.importavel).map(x => x.caminho);
+    imp.marcados = imp.marcados.size === todos.length ? new Set() : new Set(todos);
+    return renderImportar();
+  }
+  if (e.target.id === 'imp-escolher') {
+    return post('importar/escolher_pasta', {}).then(async r => {
+      if (!r.caminho) return;
+      const a = await post('importar/analisar', { caminho: r.caminho });
+      if (!a.ok) return avisar(a.erro);
+      const ok = a.series.filter(x => x.importavel);
+      if (!ok.length) return avisar(a.tipo === 'vazia' ? 'Não achei mangás nessa pasta.' : 'Nessa pasta não achei capítulos que dê para separar (volumes sem o número do capítulo nas páginas, .cbr/.rar, ou capítulo repetido numa pasta e num volume).', 'Nada para importar');
+      return abrirPrevia(ok.map(x => x.so ? { caminho: x.caminho, so: x.so } : x.caminho));
+    });
+  }
+  if (e.target.id === 'imp-escolher-cbz') {
+    return post('importar/escolher_cbz', {}).then(async r => {
+      if (!r.ok) return avisar(r.erro);
+      if (!(r.arquivos || []).length) return;
+      const a = await post('importar/analisar_arquivos', { arquivos: r.arquivos });
+      if (!a.ok) return avisar(a.erro);
+      const ok = a.series.filter(x => x.importavel);
+      if (!ok.length) return avisar('Nesses arquivos não achei capítulos que dê para separar.', 'Nada para importar');
+      return abrirPrevia(ok.map(x => ({ caminho: x.caminho, so: x.so })));
+    });
+  }
+  if (e.target.id === 'imp-desfazer') {
+    return confirmar('Desfazer a última importação?', 'O que entrou sai da biblioteca (os originais continuam onde estavam) e o que tinha sido substituído volta para a biblioteca.', 'Desfazer', true)
+      .then(async ok => { if (!ok) return; const r = await post('importar/desfazer', {}); if (!r.ok) avisar(r.erro); await carregar(); await lerOrigens(); });
+  }
+  const lixR = e.target.closest('[data-lix-restaurar]');
+  if (lixR) {
+    return post('biblioteca/restaurar', { pasta: lixR.dataset.lixRestaurar }).then(async r => {
+      if (!r.ok) return avisar(r.erro);
+      lixeira = null; await carregar(); renderConfig();
+    });
+  }
+  const lixA = e.target.closest('[data-lix-apagar]');
+  if (lixA) {
+    return confirmar(`Apagar "${lixA.dataset.lixTitulo}" de vez?`, 'Os arquivos são apagados do disco e não dá para recuperar.', 'Apagar de vez', true)
+      .then(async ok => {
+        if (!ok) return;
+        const r = await post('biblioteca/apagar_excluido', { pasta: lixA.dataset.lixApagar });
+        if (!r.ok) return avisar(r.erro);
+        lixeira = null; renderConfig();
+      });
+  }
+  if (e.target.id === 'imp-parar') {
+    return confirmar('Parar a importação?', 'Termina o capítulo que está sendo gravado e para. O que já entrou fica na biblioteca (dá para desfazer); a origem não é mexida.', 'Parar', true)
+      .then(async ok => { if (!ok) return; const r = await post('importar/parar', {}); if (!r.ok) return avisar(r.erro); imp.estado = { ...imp.estado, parando: true }; renderImportar(); });
+  }
+  if (e.target.id === 'leitor-topo' || e.target.closest('#leitor-topo')) {
+    if (envioEst && (envioEst.itens || []).length) { const m = $('menu-leitor'); fecharMenus(m); m.classList.toggle('aberto'); return; }
+    aba = 'config'; render(); return lerLeitor(true);
+  }
+  if (e.target.id === 'leitor-ir-config') { fecharMenus(); aba = 'config'; render(); return lerLeitor(true); }
+  if (e.target.id === 'leitor-limpar-fila') return post('leitor/limpar_fila', {}).then(lerFila);
+  if (e.target.id === 'leitor-wifi-salvar') {
+    e.target.disabled = true; e.target.textContent = 'Procurando…';
+    return post('leitor/wifi', { host: $('leitor-wifi-host').value.trim(), porta: $('leitor-wifi-porta').value.trim() })
+      .then(r => {
+        if (!r.ok) return avisar(r.erro);
+        leitorEst = r; topoLeitor(); renderConfig();
+        if (r.ligado) avisar(`Salvo. Leitor encontrado pelo ${r.via || 'Wi-Fi'}.`, 'Leitor');
+        else avisar(`IP salvo (${r.wifi && r.wifi.host}), mas o leitor não respondeu. Confira se o Servidor SSH do KOReader está ligado, a tela acesa e o Wi-Fi conectado.`, 'Leitor');
+      });
+  }
+  if (e.target.id === 'leitor-procurar') { leitorEst = null; renderConfig(); return lerLeitor(true); }
+  if (e.target.id === 'leitor-escolher') return abrirPastaLeitor('');
+  const kIr = e.target.closest('[data-leitor-ir]');
+  if (kIr) return abrirPastaLeitor(kIr.dataset.leitorIr);
+  const kUsar = e.target.closest('[data-leitor-usar]');
+  if (kUsar) return usarPastaLeitor(kUsar.dataset.leitorUsar);
+  if (e.target.id === 'leitor-usar-digitada') { const v = $('leitor-nova').value.trim(); if (v) return usarPastaLeitor(v); return; }
+  const trocar = e.target.closest('[data-imp-trocar]');
+  if (trocar) {
+    const cam = trocar.dataset.impTrocar;
+    const campo = [...document.querySelectorAll('[data-imp-titulo]')].find(x => x.dataset.impTitulo === cam);
+    const titulo = trocar.dataset.impSugerido || (campo && campo.value.trim());
+    if (!titulo) return;
+    return refazerPrevia(cam, titulo);
+  }
+  const refazer = e.target.closest('[data-cbz-refazer]');
+  if (refazer) { const t = sel && achar(sel); if (t) return gerarCbz(t, refazer.dataset.cbzRefazer.split(',').map(Number)); }
+  const kr = e.target.closest('[data-leitor-reenviar]');
+  if (kr) {
+    const t = sel && achar(sel); if (!t) return;
+    const vols = kr.dataset.leitorReenviar.split(',').map(Number);
+    return confirmar(`Enviar de novo ${pl(vols.length, 'volume', 'volumes')} ao leitor?`,
+      `Vols. ${vols.join(', ')}: o .cbz de agora substitui o que está no leitor (o arquivo de mesmo nome). Entra na fila de envio.`, 'Enviar')
+      .then(async ok => { if (!ok) return; const r = await post('leitor/enviar', { titulo: t.titulo, volumes: vols, substituir: true }); if (!r.ok) return avisar(r.erro); vigiarEnvio(); });
+  }
+  const ek = e.target.closest('[data-enviar-leitor]');
+  if (ek) { const t = sel && achar(sel); if (t) return enviarLeitor(t, [Number(ek.dataset.enviarLeitor)]); }
+  const gc = e.target.closest('[data-gerar-cbz]');
+  if (gc) { const t = sel && achar(sel); if (t) return gerarCbz(t, [Number(gc.dataset.gerarCbz)]); }
+  const verGrande = e.target.closest('[data-amp]');
+  if (verGrande) {
+    const v = document.createElement('div');
+    v.id = 'ver-pagina';
+    v.style.cssText = 'position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
+    v.innerHTML = `<img src="/api/importar/miniatura?l=1400&c=${encodeURIComponent(verGrande.dataset.amp)}" alt="" style="max-width:96vw;max-height:96vh;background:#fff">`;
+    v.addEventListener('click', () => v.remove());
+    document.body.appendChild(v);
+    return;
+  }
+  const ajuste = e.target.closest('[data-imp-ajustar]');
+  if (ajuste) {
+    const d = ajuste.dataset;
+    return post('importar/ajustar_inicio', { arquivo: d.arquivo, capitulo: Number(d.cap), delta: Number(d.impAjustar) }).then(async r => {
+      if (!r.ok) return avisar(r.erro);
+      const sr0 = imp.previa.series.find(x => x.caminho === d.impSerie);
+      const nova = await post('importar/previa', { caminho: d.impSerie, titulo: sr0 && sr0.titulo, classes: imp.classes[d.impSerie] || {}, so: sr0 && sr0.so });
+      if (!nova.ok) return avisar(nova.erro);
+      const i = imp.previa.series.findIndex(x => x.caminho === d.impSerie);
+      if (i >= 0) imp.previa.series[i] = nova;
+      const det = ajuste.closest('details');
+      renderImportar();
+      if (det) document.querySelectorAll('#aba-importar details').forEach(x => { if (x.textContent.includes('separados pelo sumário')) x.open = true; });
+    });
+  }
+  const clsTodos = e.target.closest('[data-imp-cls-todos]');
+  if (clsTodos) {
+    const sr = imp.previa.series.find(x => x.caminho === clsTodos.dataset.impSerie);
+    const o = (sr.opcoes || [])[+clsTodos.dataset.impClsTodos];
+    return mudarClasses(clsTodos.dataset.impSerie, () => ({ formato: o.formato, marcas: o.marcas || {} }));
+  }
+  const faixaBtn = e.target.closest('[data-imp-faixa-aplicar]');
+  if (faixaBtn) {
+    const cam = faixaBtn.dataset.impFaixaAplicar;
+    const campo = [...document.querySelectorAll('[data-imp-faixa]')].find(x => x.dataset.impFaixa === cam);
+    const fx = lerFaixas(campo && campo.value);
+    if (fx === null) return avisar('Não entendi a faixa. Use algo como 1-175, 180 (ou "todos" / "nenhum").');
+    const sr = imp.previa.series.find(x => x.caminho === cam);
+    const marca = sr.campo_faixa && sr.campo_faixa.marca;
+    return mudarClasses(cam, u => u.numero == null || !marca ? null
+      : ({ marcas: { ...(u.marcas || {}), ...(imp.classes[cam]?.[u.id]?.marcas || {}), [marca]: fx.some(([a, b]) => a <= u.numero && u.numero <= b) } }));
+  }
+  const todosDec = e.target.closest('[data-imp-todos]');
+  if (todosDec) {
+    const sr = imp.previa.series.find(x => x.caminho === todosDec.dataset.impSerie);
+    imp.decisoes[sr.caminho] = Object.fromEntries(sr.conflitos.map(x => [x.origem, todosDec.dataset.impTodos]));
+    return renderImportar();
+  }
+
+  // lista do que está sendo buscado (topo)
+  const ir = e.target.closest('[data-ir]');
+  if (ir) { fecharMenus(); aba = 'biblioteca'; sel = ir.dataset.ir; return render(); }
+  if (e.target.closest('#menu-busca [data-abre-menu]')) { const m = $('menu-busca'); fecharMenus(m); m.classList.toggle('aberto'); return; }
+
+  // coleção
+  const item = e.target.closest('#colecao [data-t]');
+  if (item) { sel = sel === item.dataset.t ? null : item.dataset.t; editor = null; return render(); }
+
+  // painel lateral
+  if (!e.target.closest('#lado')) return;
+  const t = sel && achar(sel);
+  if (!t) return;
+  if (e.target.closest('[data-fechar]')) { sel = null; editor = null; return render(); }
+  const es = e.target.closest('[data-editar-sug]');
+  if (es) {
+    const f = t.sugestao && t.sugestao.fontes.find(x => x.fonte === es.dataset.editarSug);
+    if (f) return abrirEditor(t, f.volumes, f.fonte);
+  }
+  const amp = e.target.closest('[data-ampliar]');
+  if (amp) { e.stopPropagation(); return abrirCapa(t, amp.dataset.ampliar); }
+  const ab = e.target.closest('[data-abre-menu]');
+  if (ab) { const m = ab.closest('.menu'); fecharMenus(m); m.classList.toggle('aberto'); return; }
+  const ed = e.target.closest('[data-ed]');
+  if (ed) {
+    if (ed.dataset.ed === 'cancelar') { editor = null; return render(); }
+    if (ed.dataset.ed === 'novo') { editor.vols.push({ v: Math.max(0, ...editor.vols.map(v => v.v)) + 1, caps: [], inc: false }); return renderLado(); }
+    if (ed.dataset.ed === 'limpar-sel') { editor.sel.clear(); return renderLado(); }
+    if (ed.dataset.ed === 'salvar') return salvarEditor(t);
+  }
+  const rem = e.target.closest('[data-rem]');
+  if (rem) { const [v] = editor.vols.splice(+rem.dataset.rem, 1); editor.pool.push(...v.caps); return renderLado(); }
+  const ec = e.target.closest('.ec');
+  if (ec) {
+    const n = ec.dataset.cap;
+    if (e.shiftKey && editor.ultimoClique) {
+      const ordemCaps = t.todos_capitulos.map(c => c.nome);
+      const [i, j] = [ordemCaps.indexOf(editor.ultimoClique), ordemCaps.indexOf(n)].sort((a, b) => a - b);
+      ordemCaps.slice(i, j + 1).forEach(x => editor.sel.add(x));
+    } else {
+      editor.sel.has(n) ? editor.sel.delete(n) : editor.sel.add(n);
+    }
+    editor.ultimoClique = n;
+    return renderLado();
+  }
+  if (e.target.closest('.editor')) return;
+  const inc = e.target.closest('[data-inc]');
+  if (inc) return post('incompleto', { titulo: t.titulo, raiz: t.raiz, chave: inc.dataset.inc, ignorar: true }).then(carregar);
+  const dup = e.target.closest('[data-dup]');
+  if (dup) return post('duplicado', { titulo: t.titulo, raiz: t.raiz, chave: dup.dataset.dup, ignorar: true }).then(carregar);
+  const btn = e.target.closest('button[data-acao]');
+  if (btn) return acao(btn.dataset.acao, t, btn.dataset.fonte);
+  const av = e.target.closest('[data-abre-vol]');
+  if (av && !e.target.closest('label, input')) {
+    const k = t.titulo + '|' + av.dataset.abreVol;
+    volAbertos.has(k) ? volAbertos.delete(k) : volAbertos.add(k);
+    av.closest('.vol').classList.toggle('aberto');
+  }
+});
+// lembrar seções abertas/fechadas
+document.addEventListener('toggle', e => {
+  const d = e.target.closest && e.target.closest('details[data-sec]');
+  if (d) localStorage.setItem('sec:' + d.dataset.sec, d.open ? '1' : '0');
+}, true);
+document.addEventListener('change', async e => {
+  const f = e.target.closest('[data-filtro]');
+  if (f) { f.checked ? filtros.add(f.dataset.filtro) : filtros.delete(f.dataset.filtro); renderColecao(); renderFiltros(); salvarPref(); return; }
+  if (e.target.id === 'cfg-auto') { localStorage.setItem('auto', e.target.checked ? '1' : '0'); return aplicarAuto(); }
+  if (e.target.dataset.impMarcar) { e.target.checked ? imp.marcados.add(e.target.dataset.impMarcar) : imp.marcados.delete(e.target.dataset.impMarcar); return renderImportar(); }
+  if (e.target.dataset.fonte) {
+    const r = await post('fontes', { id: e.target.dataset.fonte, ligada: e.target.checked });
+    if (!r.ok) avisar(r.erro);
+    await carregar(); return renderConfig();
+  }
+  if (e.target.dataset.impDec) { (imp.decisoes[e.target.dataset.impSerie] ||= {})[e.target.dataset.impCap] = e.target.dataset.impDec; return; }
+  if (e.target.dataset.impCls) {
+    const id = e.target.dataset.impCls, cam = e.target.dataset.impSerie;
+    const sr = imp.previa.series.find(x => x.caminho === cam);
+    const o = (sr.opcoes || [])[+e.target.value];
+    imp.itensAbertos.add(cam);
+    return mudarClasses(cam, u => u.id === id ? { formato: o.formato, marcas: o.marcas || {} } : null);
+  }
+  if (e.target.id === 'cfg-qualidade') return post('importar/config', { qualidade_jpeg: +e.target.value }).then(carregar);
+  if (e.target.dataset.cfgModo) return post('modo_biblioteca', { ligado: e.target.dataset.cfgModo === 'biblioteca' }).then(() => { imp.esperando = null; return carregar(); });
+  if (e.target.id === 'cfg-intervalo') return post('busca_mensal', { dias: +e.target.value }).then(carregar);
+  const kb = e.target.closest('[data-leitor]');
+  if (kb) {
+    const t = achar(sel);
+    const r = await post('leitor', { titulo: t.titulo, raiz: t.raiz, volume: +kb.dataset.leitor, enviado: kb.checked });
+    if (!r.ok) avisar(r.erro);
+    return carregar();
+  }
+  const vi = e.target.closest('[data-vinc]');
+  if (vi && editor) { editor.vols[+vi.dataset.vinc].inc = vi.checked; return renderLado(); }
+  const inp = e.target.closest('[data-vnum]');
+  if (inp && editor) { editor.vols[+inp.dataset.vnum].v = Math.max(0, parseInt(inp.value) || 0); renderLado(); }
+});
+// Arrastar e soltar (editor manual)
+document.addEventListener('dragstart', e => {
+  const ec = e.target.closest && e.target.closest('.ec'); if (!ec || !editor) return;
+  const n = ec.dataset.cap;
+  if (!editor.sel.has(n)) { editor.sel.clear(); editor.sel.add(n); }
+  arrastando = true;
+  e.dataTransfer.setData('text/plain', JSON.stringify([...editor.sel]));
+  e.dataTransfer.effectAllowed = 'move';
+  document.querySelectorAll('.ec').forEach(x => editor.sel.has(x.dataset.cap) && x.classList.add('arrastando'));
+});
+document.addEventListener('dragend', () => { arrastando = false; document.querySelectorAll('.arrastando').forEach(x => x.classList.remove('arrastando')); });
+document.addEventListener('dragover', e => {
+  const ev = e.target.closest && e.target.closest('.ev'); if (!ev || !arrastando) return;
+  e.preventDefault();
+  document.querySelectorAll('.ev.alvo').forEach(x => x !== ev && x.classList.remove('alvo'));
+  ev.classList.add('alvo');
+});
+document.addEventListener('dragleave', e => {
+  const ev = e.target.closest && e.target.closest('.ev'); if (ev && !ev.contains(e.relatedTarget)) ev.classList.remove('alvo');
+});
+document.addEventListener('drop', e => {
+  const ev = e.target.closest && e.target.closest('.ev'); if (!ev || !editor) return;
+  e.preventDefault();
+  arrastando = false;
+  moverPara(ev.dataset.evol, JSON.parse(e.dataTransfer.getData('text/plain') || '[]'));
+});
+document.addEventListener('keydown', e => {
+  if (lb) {
+    if (e.key === 'Escape') { lb = null; return renderCapa(); }
+    if (e.key === 'ArrowLeft' && lb.i > 0) { lb.i--; return renderCapa(); }
+    if (e.key === 'ArrowRight' && lb.i < lb.itens.length - 1) { lb.i++; return renderCapa(); }
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (document.querySelector('.menu.aberto, .pop.aberto')) return fecharMenus();
+    if (editor) { editor = null; return render(); }
+    if (sel) { sel = null; return render(); }
+  }
+});
+
+$('busca').addEventListener('input', renderColecao);
+$('ordem').addEventListener('change', e => { ordem = e.target.value; renderColecao(); salvarPref(); });
+$('atualizar').addEventListener('click', carregar);
+
+function aplicarTema() {
+  const pref = localStorage.getItem('tema') || 'sistema';
+  const t = pref === 'sistema' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : pref;
+  document.documentElement.dataset.tema = t;
+  $('tema').textContent = t === 'escuro' ? '☀️' : '🌙';
+}
+$('tema').addEventListener('click', () => {
+  localStorage.setItem('tema', document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro');
+  aplicarTema();
+  if (aba === 'config') renderConfig();
+});
+aplicarTema();
+aplicarAuto();
+abrir();
+// avisa o painel que a janela está aberta (no modo lançador ele desliga quando o app fecha)
+// e percebe se ele desligou (ex.: o PC hibernou): aí recarrega a página, e a tela "Ligando o painel…"
+// (service worker) liga o Python de novo e volta para cá.
+let pingFalhas = 0;
+const ping = () => fetch('/api/ping', { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw new Error(r.status); pingFalhas = 0; })
+  .catch(() => { if (++pingFalhas >= 2) location.reload(); });
+ping(); setInterval(ping, 20000);
+// voltou para o app (minimizado / parado): confere na hora se o painel está ligado
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ping().then(() => pingFalhas && ping()); });
+// fechou a janela de verdade: avisa, e o painel desliga em segundos (recarregar a página não conta)
+window.addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/fechei'); } catch (e) { } });
+// guarda a tela "Ligando o painel…" para abrir o app mesmo com o Python desligado
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>

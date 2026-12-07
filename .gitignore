@@ -1,0 +1,20 @@
+# Dados da sua biblioteca (ficam so no computador; ver docs/DADOS.md)
+dados/
+
+# Arquivos da primeira fase, guardados para emergencia
+antigos/
+
+# Atalhos do Windows (guardam caminhos deste computador)
+*.lnk
+
+# Python e temporarios
+__pycache__/
+*.pyc
+*.log
+*.tmp
+
+# Configuracao local do Claude
+.claude/
+
+# Regras de trabalho do Claude (so neste computador)
+CLAUDE.md

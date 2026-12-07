@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meus mangás</title>
+<meta name="theme-color" content="#1d202d">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: #15161a; color: #e8e8ea; font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+         display: flex; align-items: center; justify-content: center; text-align: center; }
+  img { width: 96px; height: 96px; }
+  h1 { font-size: 20px; margin: 16px 0 6px; }
+  p { color: #9a9ba3; margin: 4px 0; max-width: 460px; }
+  .giro { display: inline-block; width: 16px; height: 16px; border: 2px solid #3d4a80; border-top-color: #7c95ff;
+          border-radius: 50%; animation: g 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  button { margin-top: 18px; padding: 8px 16px; border: 0; border-radius: 8px; background: #7c95ff; color: #fff;
+           font: inherit; font-weight: 600; cursor: pointer; }
+  .erro { color: #ffc078; display: none; }
+</style>
+</head>
+<body>
+<div>
+  <img src="/icone/icone_128.png?v=3" alt="">
+  <h1><span class="giro"></span>Ligando o painel…</h1>
+  <p>O painel estava desligado. Ele liga sozinho em alguns segundos, sem janela preta.</p>
+  <p>Se o Edge perguntar se pode abrir <b>meusmangas</b>, marque <b>"Sempre permitir"</b> e confirme.</p>
+  <p class="erro" id="erro">Ainda não ligou. Clique em "Ligar o painel" ou abra pelo atalho <b>Meus mangás (app)</b>.</p>
+  <button id="ligar">Ligar o painel</button>
+</div>
+<script>
+  const ligar = () => { location.href = 'meusmangas://ligar'; };
+  document.getElementById('ligar').onclick = ligar;
+  ligar();
+  let tentativas = 0;
+  const vigiar = setInterval(async () => {
+    tentativas++;
+    try {
+      const r = await fetch('/api/ping', { cache: 'no-store' });
+      if (r.ok) { clearInterval(vigiar); location.replace('/'); }
+    } catch (e) {
+      if (tentativas === 12) document.getElementById('erro').style.display = 'block';
+    }
+  }, 1000);
+</script>
+</body>
+</html>
