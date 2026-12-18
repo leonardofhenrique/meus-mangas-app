@@ -46,7 +46,7 @@ O painel **se atualiza sozinho** quando o código muda (reinicia em segundo plan
 
 - Windows 10/11 com o **Microsoft Edge**.
 - **Python 3.12** com o **Pillow** (tratamento das imagens na importação e `gerar_icones.py`).
-- Internet para buscar divisões, capas, lançamentos e anime (MangaDex, MangaUpdates, Wikipedia
+- Internet para buscar divisões, capas, lançamentos e anime ( Wikipedia
   e AniList; dá para desligar cada uma e acrescentar outras como extensões — ver
   [docs/EXTENSOES.md](docs/EXTENSOES.md)). Sem internet o painel abre e mostra o que já tem.
 
